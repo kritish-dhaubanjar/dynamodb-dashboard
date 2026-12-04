@@ -41,12 +41,12 @@
     tslib "^2.6.2"
 
 "@aws-sdk/client-dynamodb-streams@^3.1000.0":
-  version "3.1180.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1180.0.tgz#cac4f70104ea483fc38db1e4eea57a89cfbda1a8"
-  integrity sha512-0cnvh2PiaU/c/QwfU7ws/yNpiL8DygNJnh9OfvdxvT6NmDQFxpOPSmeoZ+lpHwMp4HRv4rceftcnE3OftHmL6A==
+  version "3.1182.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1182.0.tgz#9b12b9ee233b934f00f363166f85462caa50674c"
+  integrity sha512-ZmaTM9M5rybTzgWu1UPsKTG74IfHNujiZjLwzkLkWHIKC76Pqj2GcvNGSEf+o/WnDQ1tkCnyw2YAbKWH4ZoJ9A==
   dependencies:
     "@aws-sdk/core" "^3.981.2"
-    "@aws-sdk/credential-provider-node" "^3.972.99"
+    "@aws-sdk/credential-provider-node" "^3.972.100"
     "@aws-sdk/types" "^3.975.1"
     "@smithy/core" "^3.41.1"
     "@smithy/fetch-http-handler" "^5.8.1"
@@ -217,10 +217,10 @@
     "@smithy/util-stream" "^4.5.8"
     tslib "^2.6.2"
 
-"@aws-sdk/credential-provider-http@^3.972.88":
-  version "3.972.88"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/credential-provider-http/-/credential-provider-http-3.972.88.tgz#1d2ef31c5ad891340fcdb6a7894b92ff63515327"
-  integrity sha512-92dpM3lwCyDjcDI3R+olUI2IG8R+qfUdnMQgxWZB4XM37P+N+oBaRd5xGc7uOH7FqMQY03XsrVKQeuWbPfIrKg==
+"@aws-sdk/credential-provider-http@^3.972.89":
+  version "3.972.89"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/credential-provider-http/-/credential-provider-http-3.972.89.tgz#8b54ce061f92dffcaa3678c4ee4796ca01f4215d"
+  integrity sha512-vxYNKrLdpHz7PF6grBBAC9QIC5bK7sP7/SFdx0PewJwbQbjpjiR/JuNDzXQQr+ix9Pb5ABRm6HcO68Vu401JuQ==
   dependencies:
     "@aws-sdk/core" "^3.981.2"
     "@aws-sdk/types" "^3.975.1"
@@ -250,14 +250,14 @@
     "@smithy/types" "^4.11.0"
     tslib "^2.6.2"
 
-"@aws-sdk/credential-provider-ini@^3.973.32":
-  version "3.973.32"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/credential-provider-ini/-/credential-provider-ini-3.973.32.tgz#c8d940e16a220fcc104c3f35cc00cada3da88b4b"
-  integrity sha512-MdIAf70d701Hj04Yo7AKqI1RfjTW5dFf+tEvUirYFMbs3NRHWiwqQj/C9wGFptZtmX+z/c57H3gQfzTt5Bsn8A==
+"@aws-sdk/credential-provider-ini@^3.973.33":
+  version "3.973.33"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/credential-provider-ini/-/credential-provider-ini-3.973.33.tgz#b56f42ee619fdd53720112f7829381f3f1f6d97d"
+  integrity sha512-5h3d9kIhkUBWgzOMcmDSpnPxOKVWivwrdJe2K4E7D7n5sSJsYuBFkK6D5m2/KBnPpfcqYc/HIYfeRpQDFGVnOg==
   dependencies:
     "@aws-sdk/core" "^3.981.2"
     "@aws-sdk/credential-provider-env" "^3.972.86"
-    "@aws-sdk/credential-provider-http" "^3.972.88"
+    "@aws-sdk/credential-provider-http" "^3.972.89"
     "@aws-sdk/credential-provider-login" "^3.972.94"
     "@aws-sdk/credential-provider-process" "^3.972.86"
     "@aws-sdk/credential-provider-sso" "^3.973.30"
@@ -313,14 +313,14 @@
     "@smithy/types" "^4.11.0"
     tslib "^2.6.2"
 
-"@aws-sdk/credential-provider-node@^3.972.99":
-  version "3.972.99"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/credential-provider-node/-/credential-provider-node-3.972.99.tgz#d427f455efd3668633546813d6826b3be3ff317c"
-  integrity sha512-AgS2qV8P9XmT4M44LfGcFtKbbt/yLgBydETKxPvqN9y7gMnKYv8GY+QfH7JsNvu6eQgDl600uAjvzC6K7ilkJQ==
+"@aws-sdk/credential-provider-node@^3.972.100":
+  version "3.972.100"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/credential-provider-node/-/credential-provider-node-3.972.100.tgz#e32fc54aec7d7620df6ba78569c2dc1553af9120"
+  integrity sha512-7VCE4tJSre4xuC1M77AleZv0MPwQh/KfvozgYEbfqKAbfMhUYATRv011NZgqVn4Mf+4NeVZJ0NC3Ci8OagwHrg==
   dependencies:
     "@aws-sdk/credential-provider-env" "^3.972.86"
-    "@aws-sdk/credential-provider-http" "^3.972.88"
-    "@aws-sdk/credential-provider-ini" "^3.973.32"
+    "@aws-sdk/credential-provider-http" "^3.972.89"
+    "@aws-sdk/credential-provider-ini" "^3.973.33"
     "@aws-sdk/credential-provider-process" "^3.972.86"
     "@aws-sdk/credential-provider-sso" "^3.973.30"
     "@aws-sdk/credential-provider-web-identity" "^3.972.92"
