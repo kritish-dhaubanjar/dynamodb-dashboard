@@ -936,11 +936,11 @@
     "@babel/types" "^7.29.15"
 
 "@babel/node@^7.18.10":
-  version "7.29.7"
-  resolved "https://registry.yarnpkg.com/@babel/node/-/node-7.29.7.tgz#5df05c3615606de6ce21e4a0e2856ae7db411466"
-  integrity sha512-nfdPXz8/mD3/t+1nE1DKwGR14Ccjt5xeF7u3g7sqWnLi4yR6n+9Z0kThIROF8SRM07ZKpEtiWSKpWKxsMiJeew==
+  version "7.29.17"
+  resolved "https://registry.yarnpkg.com/@babel/node/-/node-7.29.17.tgz#0469c1a4624924e460c3050d5d065aea0a718383"
+  integrity sha512-H/XE2NyuE+yJ8zmmrC1/Nulo44Sto0XKU9gYTR4pKfTJezLjjXbQVcJtV9v/OwIX/biVFIGC8sF9KxsLxIhDCg==
   dependencies:
-    "@babel/register" "^7.29.7"
+    "@babel/register" "^7.29.17"
     commander "^6.2.0"
     core-js "^3.48.0"
     node-environment-flags "^1.0.5"
@@ -1511,10 +1511,10 @@
     "@babel/types" "^7.4.4"
     esutils "^2.0.2"
 
-"@babel/register@^7.29.7":
-  version "7.29.7"
-  resolved "https://registry.yarnpkg.com/@babel/register/-/register-7.29.7.tgz#d5bb4337065512f643b29cb565b6e8ccadcc1ec6"
-  integrity sha512-AMGJoWuES861riy6pcB0fphE1YXybtQnBYQMuIyPv6mKLiosfa79BKTnAOyx215c/3RJPJpdQwoHZ3earVH7AA==
+"@babel/register@^7.29.17":
+  version "7.29.17"
+  resolved "https://registry.yarnpkg.com/@babel/register/-/register-7.29.17.tgz#fc38356b35da5163f5b9882ca40b2a56277cd9c2"
+  integrity sha512-JeabdGGaU7aov4KNwI042RLA21m+V6YH6Z3r5xcUvKiFqGVKPcizzpYhpM8eUbwshzD+PZyH9FY5NFXXn4D6Bg==
   dependencies:
     clone-deep "^4.0.1"
     find-cache-dir "^2.0.0"
