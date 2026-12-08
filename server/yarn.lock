@@ -686,9 +686,9 @@
   integrity sha512-sl4Bm6yiMNYrZKkqqDFWN0UfnWhlS8ivKxrYl+6t0gCLrqr8y3B2IqZZbFRkfaVVp7C/baApyh71P+LeE1A2sQ==
 
 "@babel/cli@^7.18.10":
-  version "7.29.7"
-  resolved "https://registry.yarnpkg.com/@babel/cli/-/cli-7.29.7.tgz#ae6bd1b11ede44b46ea5624892f62724c4a20ccb"
-  integrity sha512-/75HwRbAYPqXv/Ax1h7Fg3IZfXgdU98jnA8H93/m/QBaPV3Hp5ICoLqzGYye1yHBCgpmXvtqgSUN8oOKX5tojQ==
+  version "7.29.17"
+  resolved "https://registry.yarnpkg.com/@babel/cli/-/cli-7.29.17.tgz#c9107e9c500fc6796c4327f02427976021a58314"
+  integrity sha512-gpMFi4PcwSeoODgv5Ed2Gxbz8EhTJoOzSSNsgZHgHQRbz1Shm7jMSHAsMHyM29bBQDOZ0xbvgnzIqZ4A1qxuQw==
   dependencies:
     "@jridgewell/trace-mapping" "^0.3.28"
     commander "^6.2.0"
