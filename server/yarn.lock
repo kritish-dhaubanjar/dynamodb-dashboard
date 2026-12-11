@@ -41,9 +41,9 @@
     tslib "^2.6.2"
 
 "@aws-sdk/client-dynamodb-streams@^3.1000.0":
-  version "3.1185.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1185.0.tgz#09f63a487c7f9a5cbf121a0cecd72aa509db5872"
-  integrity sha512-g8oBghIIxyY/NEB91fuQbqZsRPz8L/35I5iksaoK5+FPru00P2pk+f1J1tj1FhFZVy1ev3RM5lhZ5C3K76iwrA==
+  version "3.1186.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1186.0.tgz#cfbff8847bf478e9c16f45b316cc36236777c81b"
+  integrity sha512-7vu8hWZjBFwNdP32b7EAMscx9VoALlbvhnE17S8ltR11jAYzEF4UYN81iymzxWZcpL48kb7jYHIep5uBB4+BMg==
   dependencies:
     "@aws-sdk/core" "^3.981.3"
     "@aws-sdk/credential-provider-node" "^3.972.101"
