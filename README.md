@@ -62,6 +62,39 @@ export AWS_SECRET_ACCESS_KEY=fakeSecretAccessKey
 dynamodb-dashboard start
 ```
 
+### Development Setup
+1. [Setup Vue.js App](https://github.com/kritish-dhaubanjar/dynamodb-dashboard/tree/main/app)
+2. [Setup Node Express Server](https://github.com/kritish-dhaubanjar/dynamodb-dashboard/tree/main/server)
+
+**OR**
+
+1.  ```shell
+    git clone https://github.com/kritish-dhaubanjar/dynamodb-dashboard.git
+    ```
+2. ```shell
+   cd dynamodb-dashboard
+   ```
+3. ```shell
+   make watch
+   ```
+
+## Docker
+Run a container (<a href="https://hub.docker.com/r/kritishdhaubanjar/dynamodb-dashboard">from Docker Hub</a>)
+
+  1. ```shell
+     docker pull kritishdhaubanjar/dynamodb-dashboard:latest
+     ```
+  2. ```shell
+     docker run \
+     --name dynamodb-dashboard \
+      -p 8080:4567 \
+      -e AWS_REGION=us-west-2 \
+      -e AWS_ENDPOINT=http://host.docker.internal:8000 \
+      -e AWS_ACCESS_KEY_ID=fakeAccessKeyId \
+      -e AWS_SECRET_ACCESS_KEY=fakeSecretAccessKey \
+      kritishdhaubanjar/dynamodb-dashboard:latest
+     ```
+
 ## Model Context Protocol (MCP) Support
 
 `dynamodb-dashboard` provides a Model Context Protocol (MCP) server, allowing you to connect it directly to any MCP-compatible AI client.
@@ -106,39 +139,6 @@ Most MCP clients use a configuration file (such as `claude_desktop_config.json` 
 ```
 
 <img width="1320" height="1425" alt="claude-example" src="https://github.com/user-attachments/assets/845e4168-d3c1-4013-bc75-626a33e84de4" />
-
-### Development Setup
-1. [Setup Vue.js App](https://github.com/kritish-dhaubanjar/dynamodb-dashboard/tree/main/app)
-2. [Setup Node Express Server](https://github.com/kritish-dhaubanjar/dynamodb-dashboard/tree/main/server)
-
-**OR**
-
-1.  ```shell
-    git clone https://github.com/kritish-dhaubanjar/dynamodb-dashboard.git
-    ```
-2. ```shell
-   cd dynamodb-dashboard
-   ```
-3. ```shell
-   make watch
-   ```
-
-## Docker
-Run a container (<a href="https://hub.docker.com/r/kritishdhaubanjar/dynamodb-dashboard">from Docker Hub</a>)
-
-  1. ```shell
-     docker pull kritishdhaubanjar/dynamodb-dashboard:latest
-     ```
-  2. ```shell
-     docker run \
-     --name dynamodb-dashboard \
-      -p 8080:4567 \
-      -e AWS_REGION=us-west-2 \
-      -e AWS_ENDPOINT=http://host.docker.internal:8000 \
-      -e AWS_ACCESS_KEY_ID=fakeAccessKeyId \
-      -e AWS_SECRET_ACCESS_KEY=fakeSecretAccessKey \
-      kritishdhaubanjar/dynamodb-dashboard:latest
-     ```
 
 ## NGINX Config
 To configure Nginx to serve dynamodb-dashboard with (EventSource (Server-Sent Events or SSE) event stream), you need to ensure Nginx is correctly set up to handle long-lived HTTP connections and provide appropriate headers. Here's a basic example configuration:
