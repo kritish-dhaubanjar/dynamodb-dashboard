@@ -29,6 +29,9 @@ const routes = {
     DELETE: "/tables/:tableName/items/delete",
     UPLOAD: "/tables/:tableName/items/upload",
   },
+  REPOSITORY: {
+    RELEASE: "https://api.github.com/repos/kritish-dhaubanjar/dynamodb-dashboard/releases/latest",
+  },
 };
 
 export default routes;
