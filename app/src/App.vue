@@ -27,7 +27,7 @@
 
   provide("store", store);
 
-  const tag = "v1.27.3";
+  const tag = "v1.27.4";
   const remoteTag = ref(tag);
 
   onBeforeMount(async () => {
