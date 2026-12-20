@@ -5,6 +5,18 @@
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DynamoDB Management Console</title>
+    <style>
+      html.darkreader-pending {
+        background-color: #202223;
+      }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem("darkreader") === "true") {
+          document.documentElement.classList.add("darkreader-pending");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

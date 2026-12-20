@@ -1,6 +1,7 @@
 import axios from "axios";
 import { createApp } from "vue";
 
+import { initDarkReader } from "@/utils/theme";
 import { handleResponseError } from "@/utils/connection";
 
 import store from "@/store";
@@ -31,6 +32,8 @@ axios.interceptors.response.use(
 );
 
 axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL;
+
+initDarkReader();
 
 const app = createApp(App);
 app.use(router);

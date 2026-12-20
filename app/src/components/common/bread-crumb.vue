@@ -43,7 +43,7 @@
               class="form-check-input"
               type="checkbox"
               role="switch"
-              @change="(e) => toggleDarkReader(e.target.checked)"
+              @change="(e) => setDarkReader(e.target.checked)"
               :checked="initIsDarkReaderEnabled"
             />
             <i class="bi bi-moon"></i>
@@ -212,14 +212,14 @@
   import { useRoute, useRouter } from "vue-router";
   import * as DatabaseService from "@/services/database";
   import SearchDropdown from "@/components/common/SearchDropdown.vue";
-  import { inject, onBeforeMount, ref, reactive, computed } from "vue";
+  import { inject, ref, reactive, computed } from "vue";
   import { AWS_REGIONS, AWS_DYNAMODB_ENDPOINTS } from "@/constants/dynamodb";
-  import { setFetchMethod, enable as enableDarkReader, disable as disableDarkMode } from "darkreader";
+  import { isDarkReaderEnabled, setDarkReader } from "@/utils/theme";
 
   const route = useRoute();
   const router = useRouter();
   const store: any = inject("store");
-  const initIsDarkReaderEnabled = ref(false);
+  const initIsDarkReaderEnabled = ref(isDarkReaderEnabled());
 
   const toastRef = ref();
   const toast = reactive({
@@ -264,25 +264,6 @@
       toast.message = error.response?.data?.message ?? error.message;
       const toastEl = new bootstrap.Toast(toastRef.value, { delay: 1000 });
       setTimeout(() => toastEl.show(), 0);
-    }
-  };
-
-  onBeforeMount(() => {
-    setFetchMethod(window.fetch);
-    initIsDarkReaderEnabled.value = !!localStorage.getItem("darkreader");
-    toggleDarkReader(initIsDarkReaderEnabled.value);
-  });
-
-  const toggleDarkReader = (value: boolean) => {
-    if (value) {
-      enableDarkReader({
-        brightness: 90,
-        contrast: 90,
-      });
-      localStorage.setItem("darkreader", value.toString());
-    } else {
-      disableDarkMode();
-      localStorage.removeItem("darkreader");
     }
   };
 </script>
