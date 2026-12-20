@@ -1,6 +1,6 @@
 <template>
   <div class="wrapper container-fluid py-4 px-5">
-    <BreadCrumb />
+    <BreadCrumb v-if="route.name !== 'connect'" />
     <br />
     <RouterView />
     <div class="release position-fixed bottom-0 end-0">
@@ -21,11 +21,14 @@
 <script async setup lang="ts">
   import store from "@/store";
   import { ref, provide, onBeforeMount } from "vue";
+  import { useRoute } from "vue-router";
   import { getReleaseTag } from "@/services/repository";
 
   import BreadCrumb from "./components/common/bread-crumb.vue";
 
   provide("store", store);
+
+  const route = useRoute();
 
   const tag = "v1.27.4";
   const remoteTag = ref(tag);

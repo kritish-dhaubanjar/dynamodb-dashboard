@@ -484,7 +484,14 @@
     const page = searchParams.get("page");
     const limit = searchParams.get("limit");
     const tableName = searchParams.get("tableName");
-    const tables = await getTables();
+    let tables: string[];
+
+    try {
+      tables = await getTables();
+    } catch {
+      // Redirect to the connect page is handled by the axios interceptor.
+      return;
+    }
 
     const defaultPage = parseInt(page ?? "1");
     const defaultLimit = parseInt(limit ?? "50");

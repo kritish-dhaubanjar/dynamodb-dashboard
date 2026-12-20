@@ -3,6 +3,7 @@ import HomeTable from "@/views/items/HomeTable.vue";
 import CreateItem from "@/views/items/CreateItem.vue";
 
 import EditTable from "@/views/table/EditTable.vue";
+import ConnectDatabase from "@/views/database/ConnectDatabase.vue";
 import TableSchema from "@/views/table/TableSchema.vue";
 import CreateTable from "@/views/table/CreateTable.vue";
 import RestoreTables from "@/views/table/RestoreTables.vue";
@@ -84,6 +85,14 @@ const router = createRouter({
       component: RestoreTables,
       meta: {
         name: "Tables",
+      },
+    },
+    {
+      path: "/connect",
+      name: "connect",
+      component: ConnectDatabase,
+      meta: {
+        name: "Connect",
       },
     },
     {

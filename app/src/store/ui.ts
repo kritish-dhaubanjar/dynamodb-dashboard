@@ -12,11 +12,15 @@ const state = reactive({
     scannedCount: 0,
   },
   isLoading: false,
+  connectionError: null as string | null,
 });
 
 const setters = {
   setIsLoading: (isLoading: boolean) => {
     state.isLoading = isLoading;
+  },
+  setConnectionError: (connectionError: string | null) => {
+    state.connectionError = connectionError;
   },
   setTable: (table: object, items: [], count = 0, scannedCount = 0) => {
     state.table.rows = items;

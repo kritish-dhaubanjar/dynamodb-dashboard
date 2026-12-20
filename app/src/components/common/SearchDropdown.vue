@@ -9,6 +9,7 @@
       @input="handleInput"
       @focus="handleFocus"
       :id="id"
+      :required="required"
     />
     <ul
       class="dropdown-menu rounded-0 w-100"
@@ -43,12 +44,14 @@
     placeholder?: string;
     id?: string;
     showNoItemsFound?: boolean;
+    required?: boolean;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     placeholder: "Search...",
     id: "search-dropdown",
     showNoItemsFound: false,
+    required: false,
   });
 
   const emit = defineEmits<{

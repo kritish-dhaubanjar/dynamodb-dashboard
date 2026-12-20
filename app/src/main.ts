@@ -1,6 +1,8 @@
 import axios from "axios";
 import { createApp } from "vue";
 
+import { handleResponseError } from "@/utils/connection";
+
 import store from "@/store";
 
 import App from "@/App.vue";
@@ -23,6 +25,7 @@ axios.interceptors.response.use(
   },
   (error) => {
     store.ui.setters.setIsLoading(false);
+    handleResponseError(error, router);
     return Promise.reject(error);
   },
 );
