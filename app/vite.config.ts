@@ -16,5 +16,15 @@ export default ({ mode }) => {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
       },
     },
+    css: {
+      preprocessorOptions: {
+        // Bootstrap 5.3 still relies on legacy Sass features that trigger
+        // deprecation warnings inside node_modules. Silence those warnings
+        // until Bootstrap migrates to the module system and modern functions.
+        scss: {
+          silenceDeprecations: ["abs-percent", "color-functions", "global-builtin", "if-function", "import"],
+        },
+      },
+    },
   });
 };
