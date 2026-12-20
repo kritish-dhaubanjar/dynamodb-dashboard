@@ -30,7 +30,7 @@
 
   const route = useRoute();
 
-  const tag = "v1.27.4";
+  const tag = "v1.27.5";
   const remoteTag = ref(tag);
 
   onBeforeMount(async () => {
