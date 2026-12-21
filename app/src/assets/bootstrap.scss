@@ -1,0 +1,4 @@
+// Single Sass entrypoint so the legacy color function shim is in scope when
+// Bootstrap 5.3's SCSS is compiled.
+@import "./bootstrap-legacy-color-functions";
+@import "../../node_modules/bootstrap/scss/bootstrap";

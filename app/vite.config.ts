@@ -22,7 +22,7 @@ export default ({ mode }) => {
         // deprecation warnings inside node_modules. Silence those warnings
         // until Bootstrap migrates to the module system and modern functions.
         scss: {
-          silenceDeprecations: ["abs-percent", "color-functions", "global-builtin", "if-function", "import"],
+          silenceDeprecations: ["global-builtin", "if-function", "import"],
         },
       },
     },

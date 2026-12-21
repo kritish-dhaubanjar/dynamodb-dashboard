@@ -1,0 +1,25 @@
+// Sass 2.0 removed the legacy global color functions that Bootstrap 5.3 still
+// uses. Map them onto the modern sass:color module so Bootstrap's compiled CSS
+// stays unchanged. Remove this shim once Bootstrap no longer needs it.
+@use "sass:color";
+@use "sass:math";
+
+@function red($color) {
+  @return math.round(color.channel($color, "red", $space: rgb));
+}
+
+@function green($color) {
+  @return math.round(color.channel($color, "green", $space: rgb));
+}
+
+@function blue($color) {
+  @return math.round(color.channel($color, "blue", $space: rgb));
+}
+
+@function mix($color1, $color2, $weight: 50%) {
+  @return color.mix($color1, $color2, $weight);
+}
+
+@function opacity($color) {
+  @return color.channel($color, "alpha");
+}
