@@ -37,7 +37,7 @@
     "@types/lodash": "^4.17.28",
     "@types/node": "26",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^6.21.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vitejs/plugin-vue-jsx": "^5.1.7",
     "@vue/eslint-config-prettier": "^10.2.0",
