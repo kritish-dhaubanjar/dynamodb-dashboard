@@ -488,6 +488,8 @@
 
   const progress = ref(new Map());
 
+  const activeRestores = new Set<string>();
+
   const prefixUpdate = reactive({
     oldPrefix: "",
     newPrefix: "",
@@ -525,14 +527,12 @@
     }
   };
 
-  const sseOnMessageHandler = (sse, { data }) => {
+  const sseOnMessageHandler = (sse, uid, { data }) => {
     const payload = JSON.parse(data);
 
     const { event } = payload;
 
     if (event === EVENTS.ACK) {
-      const { uid } = payload;
-
       (async () => {
         try {
           await restoreTables(uid, { credentials, tables: localTables.value, isSchemaOnly: isSchemaOnly.value });
@@ -541,11 +541,16 @@
           toast.message = error.response?.data?.message ?? error.message;
           const toastEl = new bootstrap.Toast(toastRef.value, { delay: 1000 });
           setTimeout(() => toastEl.show(), 0);
+
+          progress.value = new Map();
+          activeRestores.delete(uid);
+          sse.close();
         }
       })();
     }
 
     if (event === EVENTS.CLOSE) {
+      activeRestores.delete(uid);
       return sse.close();
     }
 
@@ -568,7 +573,7 @@
 
       toast.className = "text-bg-danger";
       toast.message = error.response?.data?.message ?? error.message;
-      const toastEl = new bootstrap.Toast(toastRef.value, { delay: 1000 });
+      const toastEl = new bootstrap.Toast(toastRef.value, { delay: 5000 });
       setTimeout(() => toastEl.show(), 0);
       return;
     }
@@ -583,12 +588,14 @@
     Object.values(localTables.value).map((table) => progress.value.set(table.source, false));
 
     const uid = generateString(32);
+    activeRestores.add(uid);
+
     const eventSourceURL = interpolate(`${axios.defaults.baseURL}${ROUTES.DATABASE.STREAM}`, { uid });
 
     const sse = new EventSource(eventSourceURL);
 
     sse.onerror = sse.close;
-    sse.onmessage = (payload) => sseOnMessageHandler(sse, payload);
+    sse.onmessage = (payload) => sseOnMessageHandler(sse, uid, payload);
   };
 
   const toggle = (table) => {
@@ -625,8 +632,14 @@
     setTimeout(() => toastEl.show(), 0);
   };
 
+  const abort = () => {
+    activeRestores.forEach((uid) => {
+      navigator.sendBeacon(`${axios.defaults.baseURL}${interpolate(ROUTES.DATABASE.ABORT, { uid })}`);
+    });
+  };
+
   const cancel = () => {
-    navigator.sendBeacon(`${axios.defaults.baseURL}${ROUTES.DATABASE.ABORT}`);
+    abort();
 
     if (window.history.length > 1) {
       router.back();
@@ -635,9 +648,7 @@
     }
   };
 
-  window.addEventListener("beforeunload", () => {
-    navigator.sendBeacon(`${axios.defaults.baseURL}${ROUTES.DATABASE.ABORT}`);
-  });
+  window.addEventListener("beforeunload", abort);
 </script>
 
 <style scoped>

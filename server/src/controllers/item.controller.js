@@ -3,7 +3,6 @@ import { isPartialMatchWith } from "../utils/object";
 import { normalizeKeys } from "../utils/dynamodb";
 import ItemServiceProvider from "../services/item.service";
 import FileServiceProvider from "../services/file.service";
-import { pick } from "lodash-es";
 
 const ItemService = new ItemServiceProvider();
 const FileService = new FileServiceProvider();
@@ -121,16 +120,9 @@ export async function upload(req, res, next) {
 
     const items = await FileService.parse(file);
 
-    const [deleteItems, putItems] = items.reduce(
-      ([deleteItems, putItems], item) => {
-        deleteItems.push({ DeleteRequest: { Key: pick(item, req.schema) } });
-        putItems.push({ PutRequest: { Item: item } });
-        return [deleteItems, putItems];
-      },
-      [[], []],
-    );
+    // PutRequest replaces existing items, so there is no need to delete them first.
+    const putItems = items.map((item) => ({ PutRequest: { Item: item } }));
 
-    await Promise.allSettled([ItemService.destroy(tableName, deleteItems)]);
     await ItemService.batchCreate(tableName, putItems);
 
     res.sendStatus(200);

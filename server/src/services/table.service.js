@@ -1,5 +1,5 @@
 import AWS from "../config/aws";
-import { OPERATIONS } from "../constants/dynamodb";
+import { batchWrite } from "../utils/batch";
 import { constructSchema } from "../utils/dynamodb";
 import DatabaseServiceProvider from "./database.service";
 import { waitUntilTableExists, waitUntilTableNotExists } from "@aws-sdk/client-dynamodb";
@@ -146,10 +146,55 @@ export default class TableServiceProvider {
   async truncate(tableName) {
     const response = await this.describe(tableName);
 
-    await this.destroy(tableName);
-    await this.create(constructSchema(response.Table));
+    await this.recreate(tableName, constructSchema(response.Table));
 
     return response;
+  }
+
+  /**
+   * Drops the table if it exists, and creates it from the given schema.
+   *
+   * @param {string} tableName
+   * @param {object} schema
+   *
+   * @returns {Promise<void>}
+   */
+  async recreate(tableName, schema, options = {}) {
+    // DynamoDB deletes and creates tables in the background. Large tables can take a few minutes.
+    const waiter = { client: this.AWS.dynamodb, maxWaitTime: 600, minDelay: 1, maxDelay: 5, ...options };
+
+    try {
+      await this.destroy(tableName, options);
+    } catch (error) {
+      if (error.name !== "ResourceNotFoundException") throw error;
+    }
+
+    await waitUntilTableNotExists(waiter, { TableName: tableName });
+    await this.create({ ...schema, TableName: tableName }, options);
+    await waitUntilTableExists(waiter, { TableName: tableName });
+  }
+
+  /**
+   * Tells whether a table is the given one. The endpoints are not compared, because the same database can be reached
+   * through several of them, such as localhost and 127.0.0.1.
+   *
+   * @param {string} tableName
+   * @param {object} Table
+   *
+   * @returns {Promise<boolean>}
+   */
+  async isSameTable(tableName, Table, options = {}) {
+    try {
+      const { Table: Other } = await this.describe(tableName, options);
+
+      // DynamoDB Local does not return a TableId.
+      if (Table.TableId && Other.TableId) return Table.TableId === Other.TableId;
+
+      return Table.TableArn === Other.TableArn && Number(Table.CreationDateTime) === Number(Other.CreationDateTime);
+    } catch (error) {
+      if (error.name === "ResourceNotFoundException") return false;
+      throw error;
+    }
   }
 
   /**
@@ -184,58 +229,34 @@ export default class TableServiceProvider {
   ) {
     const abortSignal = AbortController.signal;
 
-    const { Table } = await DatabaseServiceProvider.SOURCE.TableService.describe(sourceTableName, { abortSignal });
+    const { SOURCE, TARGET } = DatabaseServiceProvider;
 
-    await Promise.allSettled([
-      DatabaseServiceProvider.TARGET.TableService.destroy(targetTableName, { abortSignal }),
-      waitUntilTableNotExists(
-        { client: DatabaseServiceProvider.TARGET.AWS.dynamodb, maxWaitTime: 60, abortSignal, maxDelay: 5, minDelay: 1 },
-        { TableName: targetTableName },
-      ),
-    ]);
+    const { Table } = await SOURCE.TableService.describe(sourceTableName, { abortSignal });
 
-    await Promise.allSettled([
-      DatabaseServiceProvider.TARGET.TableService.create(
-        { ...constructSchema(Table), TableName: targetTableName },
-        { abortSignal },
-      ),
-      waitUntilTableExists(
-        {
-          client: DatabaseServiceProvider.TARGET.AWS.dynamodb,
-          maxWaitTime: 60,
-          abortSignal: abortSignal,
-          maxDelay: 5,
-          minDelay: 1,
-        },
-        { TableName: targetTableName },
-      ),
-    ]);
+    if (await TARGET.TableService.isSameTable(targetTableName, Table, { abortSignal })) {
+      throw new Error(`Cannot restore ${sourceTableName} onto itself. Choose another target name or database.`);
+    }
+
+    await TARGET.TableService.recreate(targetTableName, constructSchema(Table), { abortSignal });
 
     if (isSchemaOnly) {
       yield [0, 0];
       return;
     }
 
-    const params = { Limit: 500 };
-    const schema = Table.KeySchema.map(({ AttributeName }) => AttributeName);
+    const params = { TableName: sourceTableName, Limit: 500 };
 
     let restoredItemCount = 0;
 
     do {
-      // eslint-disable-next-line no-await-in-loop
-      const response = await DatabaseServiceProvider.SOURCE.ItemService.fetch(
-        OPERATIONS.SCAN,
-        sourceTableName,
-        params,
-        { abortSignal },
-      );
+      // Items are copied in DynamoDB's own format, as converting them to JSON would lose types such as sets and binary.
+      const { Items = [], LastEvaluatedKey } = await SOURCE.AWS.dynamodb.scan(params, { abortSignal });
 
-      const { Items = [], LastEvaluatedKey = null } = response;
-      // eslint-disable-next-line no-await-in-loop
-      await Promise.all(
-        Items.map((item) =>
-          DatabaseServiceProvider.TARGET.ItemService.create(targetTableName, schema, item, { abortSignal }),
-        ),
+      await batchWrite(
+        (...args) => TARGET.AWS.dynamodb.batchWriteItem(...args),
+        targetTableName,
+        Items.map((Item) => ({ PutRequest: { Item } })),
+        { abortSignal },
       );
 
       restoredItemCount += Items.length;

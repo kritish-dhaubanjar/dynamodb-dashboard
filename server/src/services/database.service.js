@@ -64,8 +64,12 @@ export default class DatabaseServiceProvider {
     const jobs = queue.splice(0, POOL_SIZE);
     let counter = jobs.length;
 
+    if (!counter) {
+      eventEmitter.emit(EVENTS.CLOSE, uid);
+    }
+
     eventEmitter.on(EVENTS.END, () => {
-      if (queue.length) {
+      if (queue.length && !abortController.signal.aborted) {
         const job = queue.shift();
         run(job);
         return;
