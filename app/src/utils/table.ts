@@ -4,7 +4,7 @@ export function generateTableHeaders(items = [], { KeySchema = [] }) {
   const hashKey = KeySchema.find(({ KeyType }) => KeyType === "HASH") ?? {};
   const rangeKey = KeySchema.find(({ KeyType }) => KeyType === "RANGE") ?? {};
 
-  const allHeaders = new Set();
+  const allHeaders = new Set<string>();
 
   items.forEach((item) => {
     Object.keys(item).forEach(allHeaders.add, allHeaders);
@@ -194,7 +194,7 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
 }
 
 export function generateDynamodbIndexParameters({ indices = [], deleteIndices = [] }) {
-  const parameters = {};
+  const parameters: { AttributeDefinitions?: Record<string, string>[]; GlobalSecondaryIndexUpdates?: object[] } = {};
 
   const gsis = indices.filter(({ readOnly }) => !readOnly);
 

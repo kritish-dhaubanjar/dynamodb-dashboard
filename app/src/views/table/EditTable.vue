@@ -278,7 +278,7 @@
 
   const update = async () => {
     try {
-      await updateTable(route.params.tableName, tableParameters.value);
+      await updateTable(route.params.tableName as string, tableParameters.value);
       reset();
       toast.className = "text-bg-success";
       toast.message = "The table has been updated successfully.";

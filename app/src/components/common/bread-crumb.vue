@@ -43,7 +43,7 @@
               class="form-check-input"
               type="checkbox"
               role="switch"
-              @change="(e) => setDarkReader(e.target.checked)"
+              @change="(e) => setDarkReader((e.target as HTMLInputElement).checked)"
               :checked="initIsDarkReaderEnabled"
             />
             <i class="bi bi-moon"></i>

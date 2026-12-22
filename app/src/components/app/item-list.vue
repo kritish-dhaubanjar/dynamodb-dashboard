@@ -77,7 +77,7 @@
                 scope="col"
                 :key="key"
                 @click="setSort(key)"
-                :style="`min-width: ${widths[index + 3]}px`"
+                :style="`min-width: ${widths[Number(index) + 3]}px`"
               >
                 <span class="text-nowrap">
                   {{ key }}
@@ -122,7 +122,7 @@
             <th
               scope="col"
               :key="headers[0]"
-              @click="setSort(key)"
+              @click="setSort(headers[0])"
             >
               <span class="text-nowrap">
                 {{ headers[0] }}
@@ -235,7 +235,7 @@
             @click="(e) => handleItemSelect(e, item)"
           >
             <td
-              v-for="(key, index) in headers.slice(1)"
+              v-for="key in headers.slice(1)"
               :key="key"
             >
               <div>{{ formatCellDisplay(item[key]) }}</div>
@@ -647,7 +647,7 @@
     if (event.detail === 3) {
       select(item);
       // clear selection
-      window.getSelection()?.empty() && window.getSelection()?.removeAllRanges();
+      window.getSelection()?.removeAllRanges();
     }
   };
 

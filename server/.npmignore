@@ -1,9 +1,12 @@
 .env
+.nvmrc
 .babelrc
 .eslintrc.json
 .prettierrc.json
 
 src
+tests
+vitest.config.mjs
 
 public/
 !build/public

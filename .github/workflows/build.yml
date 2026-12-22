@@ -20,5 +20,25 @@ jobs:
       with:
         node-version: 22
 
+    - name: Test server
+      working-directory: server
+      run: yarn install --frozen-lockfile && yarn test
+
+    - name: Lint server
+      working-directory: server
+      run: yarn lint
+
+    - name: Test app
+      working-directory: app
+      run: yarn install --frozen-lockfile && yarn test
+
+    - name: Lint app
+      working-directory: app
+      run: yarn lint
+
+    - name: Type-check app
+      working-directory: app
+      run: yarn type-check
+
     - name: Publish (--dry-run)
       run: make publish

@@ -233,7 +233,7 @@
         delete body.StreamSpecification.StreamViewType;
       }
 
-      const data = await updateTableStream(route.params.tableName, body);
+      const data = await updateTableStream(route.params.tableName as string, body);
 
       toast.className = "text-bg-success";
       toast.message = "The table stream has been updated successfully.";

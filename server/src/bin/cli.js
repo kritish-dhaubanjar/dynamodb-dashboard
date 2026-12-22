@@ -2,10 +2,9 @@
 import { Command } from "commander";
 import server from "./server";
 import { version } from "../../package.json";
+import { initialize } from "../constants/config";
 
 const program = new Command();
-
-import { initialize } from "../constants/config";
 
 program.name("dynamodb-dashboard").description("GUI Dashboard for local or remote DynamoDB").version(version);
 
