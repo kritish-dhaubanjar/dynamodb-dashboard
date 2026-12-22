@@ -25,7 +25,11 @@ export const ProvisionedThroughputSchema = Joi.object({
 
 // ProjectionSchema
 export const ProjectionSchema = Joi.object({
-  ProjectionType: Joi.string().valid("ALL", "KEYS_ONLY" /*"INCLUDE"*/).required(),
+  ProjectionType: Joi.string().valid("ALL", "KEYS_ONLY", "INCLUDE").required(),
+  NonKeyAttributes: Joi.array()
+    .items(Joi.string())
+    .min(1)
+    .when("ProjectionType", { is: "INCLUDE", then: Joi.required(), otherwise: Joi.forbidden() }),
 }).required();
 
 // AttributeDefinitions
