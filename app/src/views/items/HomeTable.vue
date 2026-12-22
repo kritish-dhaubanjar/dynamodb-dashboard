@@ -134,6 +134,8 @@
             :table-ref="tableRef"
           />
 
+          <SelectAttributes :table-name="activeTableName" />
+
           <div class="d-flex justify-content-between align-items-center px-4 py-3">
             <div class="d-flex">
               <div v-if="store.ui.state.table.selectedRows > 0">
@@ -418,6 +420,7 @@
   import TableFilter from "@/components/app/table-filter.vue";
   import RetrieveNext from "@/components/app/retrieve-next.vue";
   import TableActions from "@/components/app/table-actions.vue";
+  import SelectAttributes from "@/components/app/select-attributes.vue";
   import TablePaginate from "@/components/app/table-paginate.vue";
 
   const route = useRoute();
