@@ -114,7 +114,7 @@
       const router = useRouter();
       const textAreaRef = ref(null);
       const toastRef = ref(null);
-      const store = inject("store");
+      const store: any = inject("store");
 
       const cancel = () => {
         if (window.history.length > 1) {
@@ -190,7 +190,7 @@
       });
 
       const initItem = async () => {
-        const { tableName } = route.params;
+        const tableName = route.params.tableName as string;
         const table = await getTable(tableName);
 
         const { Item } = await getItem(tableName, route.query, table.AttributeDefinitions);

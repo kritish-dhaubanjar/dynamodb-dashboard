@@ -146,7 +146,7 @@
 
   const update = async () => {
     try {
-      const data = await updateTableTTL(route.params.tableName, ttl);
+      const data = await updateTableTTL(route.params.tableName as string, ttl);
 
       ttl.TimeToLiveSpecification.Enabled = data.TimeToLiveStatus === TTL.STATUS.ENABLED;
       ttl.TimeToLiveSpecification.AttributeName = data.AttributeName || "";

@@ -327,7 +327,7 @@
               </label>
               <input
                 ref="fileInput"
-                @change="(event) => (file = event.target.files[0] ?? null)"
+                @change="(event) => (file = (event.target as HTMLInputElement).files[0] ?? null)"
                 class="form-control"
                 type="file"
                 id="formFile"
@@ -447,7 +447,7 @@
   const prefetchedPageCount = computed(() => Math.ceil(rows.value.length / limit.value));
 
   const fetchHandler = async () => {
-    selection.count - 0;
+    selection.count = 0;
     selection.isSelected = false;
 
     const dynamodb = store.dynamodb.state;
@@ -547,7 +547,7 @@
     ],
 
     async ([tableName, _limit, _page, _parameters, _indexName, requestId], oldValues) => {
-      selection.count - 0;
+      selection.count = 0;
       selection.isSelected = false;
 
       if (!tableName) return;

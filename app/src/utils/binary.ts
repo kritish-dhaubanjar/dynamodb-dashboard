@@ -12,9 +12,9 @@ export function isBinaryLikeObject(value: unknown): value is Record<string, numb
   return keys.every((key) => /^\d+$/.test(key) && Number.isInteger(value[key]) && value[key] >= 0 && value[key] <= 255);
 }
 
-export function serializeKeyForQuery(value: unknown): string | number | boolean {
+export function serializeKeyForQuery(value: unknown): string | number {
   if (!isBinaryLikeObject(value)) {
-    return value as string | number | boolean;
+    return value as string | number;
   }
 
   const bytes = Object.keys(value)

@@ -1,7 +1,6 @@
 import AWS from "../config/aws";
 import { OPERATIONS } from "../constants/dynamodb";
 import { constructSchema } from "../utils/dynamodb";
-import DatabaseServiceProvider from "./database.service";
 import { waitUntilTableExists, waitUntilTableNotExists } from "@aws-sdk/client-dynamodb";
 
 export default class TableServiceProvider {

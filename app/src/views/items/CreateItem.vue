@@ -116,7 +116,7 @@
       const router = useRouter();
       const textAreaRef = ref(null);
       const toastRef = ref(null);
-      const store = inject("store");
+      const store: any = inject("store");
 
       const cancel = () => {
         if (window.history.length > 1) {
@@ -180,7 +180,7 @@
           isValid.value = true;
           hasKeys.value = true;
 
-          Object.keys(originalItem).forEach((key) => (hasKeys.value &= Object.keys(validItem).includes(key)));
+          Object.keys(originalItem).forEach((key) => (hasKeys.value &&= Object.keys(validItem).includes(key)));
         } catch (error) {
           isValid.value = false;
           errorMsg.value = error.message;
@@ -203,7 +203,7 @@
       });
 
       const initItem = async () => {
-        const { tableName } = route.params;
+        const tableName = route.params.tableName as string;
         const table = await getTable(tableName);
         const { KeySchema, AttributeDefinitions } = table;
 

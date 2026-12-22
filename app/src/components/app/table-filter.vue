@@ -343,7 +343,7 @@
           <button
             type="button"
             class="btn btn-outline-secondary rounded-0 px-4 mb-2 ms-2"
-            @click="resetParameters"
+            @click="resetParameters()"
           >
             RESET
           </button>
@@ -366,7 +366,7 @@
   const store: any = inject("store");
   const table = computed(() => store.table.state.Table);
 
-  const searchDropdownRefs = ref<[{ clear: () => void }]>([]);
+  const searchDropdownRefs = ref<{ clear: () => void }[]>([]);
 
   const KeySchema = computed(() => table.value.KeySchema ?? []);
   const TableName = computed(() => table.value.TableName ?? route.query.tableName);

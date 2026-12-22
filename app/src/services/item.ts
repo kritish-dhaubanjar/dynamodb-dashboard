@@ -117,7 +117,7 @@ export async function getItem(tableName: string, params: any, AttributeDefinitio
   return data;
 }
 
-export async function destroyItems(tableName: string, keys: []) {
+export async function destroyItems(tableName: string, keys: object[]) {
   const url = interpolate(ROUTES.ITEM.DELETE, { tableName });
 
   const params: any[] = [];
