@@ -3,6 +3,7 @@ import HomeTable from "@/views/items/HomeTable.vue";
 import CreateItem from "@/views/items/CreateItem.vue";
 
 import EditTable from "@/views/table/EditTable.vue";
+import PlaygroundView from "@/views/items/PlaygroundView.vue";
 import ConnectDatabase from "@/views/database/ConnectDatabase.vue";
 import TableSchema from "@/views/table/TableSchema.vue";
 import CreateTable from "@/views/table/CreateTable.vue";
@@ -37,6 +38,14 @@ const router = createRouter({
       component: CreateItem,
       meta: {
         name: "Item",
+      },
+    },
+    {
+      path: "/playground",
+      name: "playground",
+      component: PlaygroundView,
+      meta: {
+        name: "Playground",
       },
     },
     {

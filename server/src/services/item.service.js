@@ -74,6 +74,28 @@ export default class ItemServiceProvider {
   }
 
   /**
+   * Sends a single request with the given parameters, unlike fetch(), which continues until the page is full.
+   *
+   * @param {"scan"|"query"} operation
+   * @param {string} tableName
+   * @param {object} params
+   *
+   * @returns {Promise<object>}
+   */
+  async execute(operation, tableName, params) {
+    const response = await this.AWS.document[operation]({ ...params, TableName: tableName });
+    const { Items = [], Count, ScannedCount, LastEvaluatedKey, ConsumedCapacity } = response;
+
+    return {
+      Items: Items.map((item) => serialize(item)),
+      Count,
+      ScannedCount,
+      LastEvaluatedKey,
+      ConsumedCapacity,
+    };
+  }
+
+  /**
    * @param {string} tableName
    * @param {object} keys
    *

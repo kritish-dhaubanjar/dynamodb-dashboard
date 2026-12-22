@@ -1,6 +1,6 @@
 import Joi from "joi";
 import multer from "multer";
-import { scan, destroy, query, count } from "../schemas/item.joi";
+import { scan, destroy, query, count, execute } from "../schemas/item.joi";
 import TableServiceProvider from "../services/table.service";
 
 const TableService = new TableServiceProvider();
@@ -19,6 +19,18 @@ export function validateScan(req, _res, next) {
 
 export function validateQuery(req, _res, next) {
   const { error } = query.validate(req.body);
+
+  if (error) {
+    next(error);
+
+    return;
+  }
+
+  next();
+}
+
+export function validateExecute(req, _res, next) {
+  const { error } = execute.validate(req.body);
 
   if (error) {
     next(error);

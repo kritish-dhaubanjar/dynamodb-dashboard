@@ -102,6 +102,10 @@
           <RouterLink to="/table/restore-tables">
             <button class="btn btn-outline-primary btn-sm rounded-0 ms-2">Restore Tables</button>
           </RouterLink>
+
+          <RouterLink :to="{ name: 'playground', query: { tableName: activeTableName } }">
+            <button class="btn btn-outline-primary btn-sm rounded-0 ms-2">Playground</button>
+          </RouterLink>
         </div>
       </div>
 
