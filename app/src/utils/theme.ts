@@ -6,7 +6,17 @@ const DARK_READER_OPTIONS = {
   contrast: 90,
 };
 
+const themeListeners = new Set<(isDark: boolean) => void>();
+
 export const isDarkReaderEnabled = () => localStorage.getItem(DARK_READER_STORAGE_KEY) === "true";
+
+export const onThemeChange = (listener: (isDark: boolean) => void) => {
+  themeListeners.add(listener);
+
+  return () => {
+    themeListeners.delete(listener);
+  };
+};
 
 export const setDarkReader = (value: boolean) => {
   if (value) {
@@ -18,6 +28,8 @@ export const setDarkReader = (value: boolean) => {
 
     localStorage.removeItem(DARK_READER_STORAGE_KEY);
   }
+
+  themeListeners.forEach((listener) => listener(value));
 };
 
 export const initDarkReader = () => {
