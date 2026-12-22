@@ -92,27 +92,11 @@ export async function updateItem(tableName: string, original: any, body: any, Ke
   return { data, ref: newRef, body };
 }
 
-export async function getItem(tableName: string, params: any, AttributeDefinitions: []) {
+export async function getItem(tableName: string, params: any) {
   const url = interpolate(ROUTES.ITEM.GET, { tableName });
 
-  const formattedParams: any = {};
-
-  Object.keys(params).forEach((key) => {
-    const { AttributeType } = AttributeDefinitions.find(({ AttributeName }) => AttributeName === key) ?? {
-      AttributeType: "S",
-    };
-
-    switch (AttributeType) {
-      case "N":
-        formattedParams[key] = parseInt(params[key]);
-        break;
-      default:
-        formattedParams[key] = params[key];
-        break;
-    }
-  });
-
-  const { data } = await axios.post(url, formattedParams);
+  // The keys come from the address as text. The server converts them to the types of the table.
+  const { data } = await axios.post(url, params);
 
   return data;
 }

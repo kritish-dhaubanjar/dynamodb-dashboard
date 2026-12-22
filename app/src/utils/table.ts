@@ -1,5 +1,3 @@
-import { generateString } from "./string";
-
 export function generateTableHeaders(items = [], { KeySchema = [] }) {
   const hashKey = KeySchema.find(({ KeyType }) => KeyType === "HASH") ?? {};
   const rangeKey = KeySchema.find(({ KeyType }) => KeyType === "RANGE") ?? {};
@@ -58,8 +56,42 @@ function getKeySchemaWithAttributeType({ indexName, table }) {
 
 function valueOf(value, AttributeType) {
   if (AttributeType === "S") return String(value);
-  if (AttributeType === "N") return parseInt(value);
+  if (AttributeType === "N") return parseFloat(value);
   if (AttributeType === "BOOL") return String(value) === "true";
+}
+
+/**
+ * Attribute names can contain almost any character and can be reserved words, but placeholders cannot. So each name and
+ * value gets a generated placeholder, such as #n0 and :v0.
+ */
+function createPlaceholders() {
+  const attributeNames: Record<string, string> = {};
+  const attributeValues: Record<string, unknown> = {};
+  const placeholders = new Map<string, string>();
+
+  const nameOf = (name: string) => {
+    if (!placeholders.has(name)) {
+      const placeholder = `#n${placeholders.size}`;
+      placeholders.set(name, placeholder);
+      attributeNames[placeholder] = name;
+    }
+
+    return placeholders.get(name);
+  };
+
+  return {
+    attributeNames,
+    attributeValues,
+    nameOf,
+    // address.city -> #n0.#n1
+    pathOf: (path: string) => path.split(".").map(nameOf).join("."),
+    valueOf: (value: unknown, type: string) => {
+      const placeholder = `:v${Object.keys(attributeValues).length}`;
+      attributeValues[placeholder] = valueOf(value, type);
+
+      return placeholder;
+    },
+  };
 }
 
 export function generateDynamodbParameters({ table, indexName, parameters }) {
@@ -69,87 +101,62 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
 
   let skConditionExpression = "";
   let pkConditionExpression = "";
-  const attributeNames: any = {};
-  const attributeValues: any = {};
+  const placeholders = createPlaceholders();
+  const { attributeNames, attributeValues } = placeholders;
 
   // PK
   if (pk && parameters.keys.pk.value) {
-    pkConditionExpression = `#${pk.AttributeName} ${parameters.keys.pk.condition} :${pk.AttributeName}`;
+    const name = placeholders.nameOf(pk.AttributeName);
+    const value = placeholders.valueOf(parameters.keys.pk.value, pk.AttributeType);
 
-    attributeNames[`#${pk.AttributeName}`] = pk.AttributeName;
-    attributeValues[`:${pk.AttributeName}`] = valueOf(parameters.keys.pk.value, pk.AttributeType);
+    pkConditionExpression = `${name} ${parameters.keys.pk.condition} ${value}`;
   }
 
   // SK
   if (pk && parameters.keys.sk) {
     if (sk && parameters.keys.sk.value1) {
-      attributeNames[`#${sk.AttributeName}`] = sk.AttributeName;
+      const { condition, value1, value2 } = parameters.keys.sk;
+      const name = placeholders.nameOf(sk.AttributeName);
+      const value = placeholders.valueOf(value1, sk.AttributeType);
 
       // begins_with
-      if (parameters.keys.sk.condition === "begins_with") {
-        skConditionExpression = `begins_with(#${sk.AttributeName}, :${sk.AttributeName})`;
-        attributeValues[`:${sk.AttributeName}`] = valueOf(parameters.keys.sk.value1, sk.AttributeType);
+      if (condition === "begins_with") {
+        skConditionExpression = `begins_with(${name}, ${value})`;
       }
       // between
-      else if (parameters.keys.sk.condition === "between") {
-        skConditionExpression = `#${sk.AttributeName} between :${sk.AttributeName}1 and :${sk.AttributeName}2`;
-        attributeValues[`:${sk.AttributeName}1`] = valueOf(parameters.keys.sk.value1, sk.AttributeType);
-        attributeValues[`:${sk.AttributeName}2`] = valueOf(parameters.keys.sk.value2, sk.AttributeType);
+      else if (condition === "between") {
+        skConditionExpression = `${name} between ${value} and ${placeholders.valueOf(value2, sk.AttributeType)}`;
       }
       // =, <=, <, >=, >
       else {
-        skConditionExpression = `#${sk.AttributeName} ${parameters.keys.sk.condition} :${sk.AttributeName}`;
-        attributeValues[`:${sk.AttributeName}`] = valueOf(parameters.keys.sk.value1, sk.AttributeType);
+        skConditionExpression = `${name} ${condition} ${value}`;
       }
     }
   }
 
   const filters = [];
-  let scan = parameters.scan ?? [];
 
-  scan = scan
-    .filter(({ name }) => !!name)
-    .map((filter) => ({
-      ...filter,
-      salt: generateString(),
-    }));
-
-  for (const filter of scan) {
-    let { name } = filter;
-    const { value, type, condition, value2, salt } = filter;
-
-    const attributes = name.split(".");
-    name = name.replaceAll(".", ".#");
-
-    let expression = "";
-    if (!condition) continue;
+  for (const { name, value, type, condition, value2 } of parameters.scan ?? []) {
+    if (!name || !condition) continue;
 
     if (["attribute_exists", "attribute_not_exists"].includes(condition)) {
-      expression = `${condition}(#${name})`;
-      attributes.map((name) => (attributeNames[`#${name}`] = name));
-      filters.push(expression);
+      filters.push(`${condition}(${placeholders.pathOf(name)})`);
       continue;
     }
 
     //
-    if (!name || !type || (condition === "between" && !value2)) continue;
+    if (!type || (condition === "between" && !value2)) continue;
+
+    const path = placeholders.pathOf(name);
+    const operand = placeholders.valueOf(value, type);
 
     if (["begins_with", "contains", "not contains"].includes(condition)) {
-      expression = `${condition}(#${name}, :${salt})`;
-      attributes.map((name) => (attributeNames[`#${name}`] = name));
-      attributeValues[`:${salt}`] = valueOf(value, type);
+      filters.push(`${condition}(${path}, ${operand})`);
     } else if ("between" === condition) {
-      expression = `#${name} between :${salt}1 and :${salt}2`;
-      attributes.map((name) => (attributeNames[`#${name}`] = name));
-      attributeValues[`:${salt}1`] = valueOf(value, type);
-      attributeValues[`:${salt}2`] = valueOf(value2, type);
+      filters.push(`${path} between ${operand} and ${placeholders.valueOf(value2, type)}`);
     } else {
-      expression = `#${name} ${condition} :${salt}`;
-      attributes.map((name) => (attributeNames[`#${name}`] = name));
-      attributeValues[`:${salt}`] = valueOf(value, type);
+      filters.push(`${path} ${condition} ${operand}`);
     }
-
-    filters.push(expression);
   }
 
   const IndexName = indexName === table.TableName ? null : indexName;
@@ -191,6 +198,17 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
   }
 
   return params;
+}
+
+/**
+ * Replaces the placeholders of an expression, to show it to the user.
+ */
+export function describeExpression(expression: string, { ExpressionAttributeNames, ExpressionAttributeValues }: any) {
+  return expression.replace(/[#:][A-Za-z0-9_]+/g, (placeholder) => {
+    if (placeholder.startsWith("#")) return ExpressionAttributeNames?.[placeholder] ?? placeholder;
+
+    return JSON.stringify(ExpressionAttributeValues?.[placeholder]) ?? placeholder;
+  });
 }
 
 export function generateDynamodbIndexParameters({ indices = [], deleteIndices = [] }) {

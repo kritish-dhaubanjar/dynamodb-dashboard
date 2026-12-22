@@ -190,10 +190,33 @@
             ></button>
           </div>
           <div class="modal-body">
-            <p class="mb-0">
+            <p>
               You are about to truncate
               <b>{{ activeTableName }}</b>
               table.
+            </p>
+
+            <p class="mb-2">
+              <b>Drop/Create Table</b>
+              deletes all items.
+            </p>
+
+            <p class="mb-0">
+              <b>Truncate Table</b>
+              deletes
+              <template v-if="truncateScope.conditions || truncateScope.indexName">
+                part of the table. Only the items
+                <template v-if="truncateScope.indexName">
+                  in the index
+                  <b>{{ truncateScope.indexName }}</b>
+                </template>
+                <template v-if="truncateScope.conditions">
+                  that match the current filter:
+                  <code class="d-block mt-1">{{ truncateScope.conditions }}</code>
+                </template>
+                <template v-else>are deleted.</template>
+              </template>
+              <template v-else>all items.</template>
             </p>
           </div>
           <div class="modal-footer">
@@ -409,7 +432,7 @@
   import { truncateItems, uploadItems } from "@/services/item";
   import { deleteTable, truncateTable, getTable, getTables } from "@/services/table";
   import { scanItems, queryItems, countItems } from "@/services/item";
-  import { generateDynamodbParameters } from "@/utils/table";
+  import { describeExpression, generateDynamodbParameters } from "@/utils/table";
 
   import type table from "@/store/table";
 
@@ -443,6 +466,19 @@
 
   const rows = computed(() => store.ui.state.table.rows);
   const limit = computed(() => store.dynamodb.state.Limit);
+
+  // The items that "Truncate Table" deletes, as the current filter is sent along
+  const truncateScope = computed(() => {
+    const { IndexName, KeyConditionExpression, FilterExpression } = store.dynamodb.state;
+
+    return {
+      indexName: IndexName,
+      conditions: [KeyConditionExpression, FilterExpression]
+        .filter(Boolean)
+        .map((expression) => describeExpression(expression, store.dynamodb.state))
+        .join(" and "),
+    };
+  });
 
   const prefetchedPageCount = computed(() => Math.ceil(rows.value.length / limit.value));
 
@@ -504,11 +540,8 @@
     const table = await getTable(defaultTable);
     const defaultOperation = ["SCAN", "QUERY"].includes(operation ?? "") ? operation : "SCAN";
 
-    const defaultIndexName = table.GlobalSecondaryIndexes?.map(
-      ({ IndexName }: { IndexName: string }) => IndexName,
-    ).includes(indexName)
-      ? indexName
-      : defaultTable;
+    const indexes = [...(table.GlobalSecondaryIndexes ?? []), ...(table.LocalSecondaryIndexes ?? [])];
+    const defaultIndexName = indexes.some(({ IndexName }) => IndexName === indexName) ? indexName : defaultTable;
 
     let defaultParameters = searchParams.get("parameters")?.toString() ?? null;
 

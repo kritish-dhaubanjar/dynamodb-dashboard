@@ -193,7 +193,7 @@
         const { tableName } = route.params;
         const table = await getTable(tableName);
 
-        const { Item } = await getItem(tableName, route.query, table.AttributeDefinitions);
+        const { Item } = await getItem(tableName, route.query);
 
         item.value = JSON.stringify(Item, null, 2);
         store.table.setters.setTable(table);

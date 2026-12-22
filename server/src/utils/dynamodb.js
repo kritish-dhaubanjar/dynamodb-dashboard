@@ -28,6 +28,23 @@ export function constructSchema(Table) {
 }
 
 /**
+ * Attribute names can be reserved words or contain characters that expressions do not accept, so they are replaced
+ * with placeholders.
+ *
+ * @param {Array<string>} names
+ *
+ * @returns {{ placeholders: Array<string>, ExpressionAttributeNames: object }}
+ */
+export function createKeyPlaceholders(names) {
+  const placeholders = names.map((_name, index) => `#key${index}`);
+
+  return {
+    placeholders,
+    ExpressionAttributeNames: Object.fromEntries(placeholders.map((placeholder, index) => [placeholder, names[index]])),
+  };
+}
+
+/**
  * https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.NamingRulesDataTypes.html#HowItWorks.DataTypes
  *
  * @param {object} Item

@@ -1,7 +1,7 @@
-import { chunk, fromPairs, pick } from "lodash-es";
+import { chunk, pick } from "lodash-es";
 
 import AWS from "../config/aws";
-import { deserialize, serialize } from "../utils/dynamodb";
+import { createKeyPlaceholders, deserialize, serialize } from "../utils/dynamodb";
 import { OPERATIONS } from "../constants/dynamodb";
 
 export default class ItemServiceProvider {
@@ -169,11 +169,13 @@ export default class ItemServiceProvider {
    * @returns {Promise<object>}
    */
   async create(tableName, schema, body, options = {}) {
+    const { placeholders, ExpressionAttributeNames } = createKeyPlaceholders(schema);
+
     const params = {
       Item: body,
       TableName: tableName,
-      ConditionExpression: schema.map((key) => `attribute_not_exists(#${key})`).join(" AND "),
-      ExpressionAttributeNames: fromPairs(schema.map((key) => [`#${key}`, key])),
+      ConditionExpression: placeholders.map((key) => `attribute_not_exists(${key})`).join(" AND "),
+      ExpressionAttributeNames,
     };
 
     const response = await this.AWS.document.put(params, options);
@@ -189,6 +191,8 @@ export default class ItemServiceProvider {
    * @returns {Promise<object>}
    */
   async update(tableName, schema, { ref, body }) {
+    const { placeholders, ExpressionAttributeNames } = createKeyPlaceholders(schema);
+
     const { Item } = await this.AWS.document.get({
       Key: ref,
       TableName: tableName,
@@ -198,8 +202,8 @@ export default class ItemServiceProvider {
       Key: ref,
       TableName: tableName,
       Item: deserialize(Item, body),
-      ConditionExpression: schema.map((key) => `attribute_exists(#${key})`).join(" AND "),
-      ExpressionAttributeNames: fromPairs(schema.map((key) => [`#${key}`, key])),
+      ConditionExpression: placeholders.map((key) => `attribute_exists(${key})`).join(" AND "),
+      ExpressionAttributeNames,
     };
 
     const response = await this.AWS.document.put(params);
@@ -215,6 +219,8 @@ export default class ItemServiceProvider {
    * @returns {Promise<object>}
    */
   async transactUpdate(tableName, schema, { ref, body }) {
+    const { placeholders, ExpressionAttributeNames } = createKeyPlaceholders(schema);
+
     const { Item } = await this.AWS.document.get({
       TableName: tableName,
       Key: ref,
@@ -233,14 +239,32 @@ export default class ItemServiceProvider {
             Item: deserialize(Item, body),
             TableName: tableName,
             Key: pick(body, schema),
-            ConditionExpression: schema.map((key) => `attribute_not_exists(#${key})`).join(" AND "),
-            ExpressionAttributeNames: fromPairs(schema.map((key) => [`#${key}`, key])),
+            ConditionExpression: placeholders.map((key) => `attribute_not_exists(${key})`).join(" AND "),
+            ExpressionAttributeNames,
           },
         },
       ],
     });
 
     return response;
+  }
+
+  /**
+   * Limits the returned attributes to the keys.
+   *
+   * @param {Array<string>} schema
+   * @param {object} conditions
+   *
+   * @returns {object}
+   */
+  withKeysOnly(schema, conditions) {
+    const { placeholders, ExpressionAttributeNames } = createKeyPlaceholders(schema);
+
+    return {
+      ...conditions,
+      ProjectionExpression: placeholders.join(", "),
+      ExpressionAttributeNames: { ...conditions.ExpressionAttributeNames, ...ExpressionAttributeNames },
+    };
   }
 
   /**
@@ -251,10 +275,7 @@ export default class ItemServiceProvider {
    * @returns {Promise<{ Count: number, ScannedCount: number }>}
    */
   async count(tableName, schema, conditions) {
-    const expressions = {
-      ...conditions,
-      ProjectionExpression: schema.join(", "),
-    };
+    const expressions = this.withKeysOnly(schema, conditions);
 
     const response = await this.all(tableName, expressions);
     return response;
@@ -267,10 +288,7 @@ export default class ItemServiceProvider {
    * @returns {Promise<{ Count: number, ScannedCount: number }>}
    */
   async truncate(tableName, schema, conditions) {
-    const expressions = {
-      ...conditions,
-      ProjectionExpression: schema.join(", "),
-    };
+    const expressions = this.withKeysOnly(schema, conditions);
 
     const destroyer = async (tableName, items) => {
       const requests = items.map((item) => ({ DeleteRequest: { Key: pick(item, schema) } }));
