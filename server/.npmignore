@@ -1,4 +1,5 @@
 .env
+.nvmrc
 .babelrc
 .eslintrc.json
 .prettierrc.json

@@ -37,7 +37,7 @@ Currently, following environment variables are supported:
 To configure, set the AWS environment variables in the terminal session before launching `dynamodb-dashboard`, example in `.bashrc` file.
 
 #### AWS Credentials Resolution
-The application uses the AWS SDK for [JavaScript (v2)](https://docs.aws.amazon.com/sdk-for-javascript/v2/developer-guide/setting-credentials-node.html), which supports multiple ways to load credentials automatically through the default credential provider chain.
+The application uses the AWS SDK for [JavaScript (v3)](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/setting-credentials-node.html), which supports multiple ways to load credentials automatically through the default credential provider chain.
 
 - Explicit environment variables
     - `AWS_ACCESS_KEY_ID`

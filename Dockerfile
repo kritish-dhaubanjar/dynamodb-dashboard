@@ -7,7 +7,7 @@ FROM node:22-alpine AS server-builder
 
 WORKDIR /usr/src/server
 COPY ["./server/package.json", "./server/yarn.lock", "./"]
-RUN yarn
+RUN yarn install --frozen-lockfile
 COPY ./server ./
 ENV NODE_ENV=production
 RUN yarn build
@@ -20,7 +20,7 @@ FROM node:22-alpine AS app-builder
 ARG PREFIX_ARG
 WORKDIR /usr/src/app
 COPY ["./app/package.json", "./app/yarn.lock", "./"]
-RUN yarn
+RUN yarn install --frozen-lockfile
 COPY ./app ./
 RUN sed -i "s/dynamodb/$PREFIX_ARG/g" .env.production
 ENV NODE_ENV=production
@@ -46,4 +46,7 @@ COPY --from=server-builder /usr/src/server/node_modules ./node_modules
 COPY --from=app-builder /usr/src/app/dist ./build/public
 
 EXPOSE $PORT
+
+USER node
+
 CMD ["sh", "-c", "node build/bin/cli.js start --prefix=$PREFIX --port=$PORT --host=$HOST -d"]
