@@ -8,7 +8,11 @@ import { DynamoDBDocument } from "@aws-sdk/lib-dynamodb";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 
 import config from "../constants/config";
+import { toNumber } from "../utils/dynamodb";
 import { DynamoDBStreams } from "@aws-sdk/client-dynamodb-streams";
+
+// Without this, numbers lose the digits that JavaScript cannot represent.
+const TRANSLATE_CONFIG = { unmarshallOptions: { wrapNumbers: toNumber } };
 
 export class AWS {
   /**
@@ -17,7 +21,7 @@ export class AWS {
    */
   initializeFromDynamoDB({ dynamodb }) {
     this.dynamodb = dynamodb;
-    this.document = DynamoDBDocument.from(this.dynamodb);
+    this.document = DynamoDBDocument.from(this.dynamodb, TRANSLATE_CONFIG);
   }
 
   configuration() {
@@ -84,7 +88,7 @@ export class AWS {
     this.dynamodb = new DynamoDB(configuration);
     this.dynamodbStreams = new DynamoDBStreams(configuration);
 
-    this.document = DynamoDBDocument.from(this.dynamodb);
+    this.document = DynamoDBDocument.from(this.dynamodb, TRANSLATE_CONFIG);
   }
 
   initializeStreams() {

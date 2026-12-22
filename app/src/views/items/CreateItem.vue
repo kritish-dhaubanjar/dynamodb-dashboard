@@ -214,7 +214,7 @@
             (attributeDefinition) => attributeDefinition.AttributeName === AttributeName,
           );
 
-          emptyItem[AttributeName] = AttributeType === "S" ? "" : 0;
+          emptyItem[AttributeName] = AttributeType === "N" ? 0 : "";
         });
 
         item.value = JSON.stringify(emptyItem, null, 2);

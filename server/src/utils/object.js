@@ -1,3 +1,5 @@
+import { isEqual } from "lodash-es";
+
 /**
  * @param {object} object
  * @param {object} source
@@ -6,13 +8,5 @@
  * @returns {boolean}
  */
 export function isPartialMatchWith(object = {}, source = {}, keys = []) {
-  let match = true;
-
-  // TODO: Refactor this to make it simple
-  // eslint-disable-next-line no-restricted-syntax
-  for (const key of keys) {
-    match &&= object[key] === source[key];
-  }
-
-  return match;
+  return keys.every((key) => isEqual(object[key], source[key]));
 }

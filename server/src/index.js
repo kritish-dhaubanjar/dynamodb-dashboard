@@ -8,6 +8,7 @@ import AWS from "./config/aws";
 import mcpHandler from "./mcp";
 import compression from "compression";
 import errorHandler from "./errors/handler";
+import { BODY_LIMIT } from "./constants/config";
 
 AWS.initialize();
 AWS.initializeStreams();
@@ -17,7 +18,7 @@ app.use(compression());
 app.use(cors({ origin: "*" }));
 
 app.use(morgan("dev"));
-app.use(express.json());
+app.use(express.json({ limit: BODY_LIMIT }));
 
 // api
 app.use("/dynamodb/api", routes);

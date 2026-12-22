@@ -88,11 +88,13 @@
 
 <script lang="ts">
   import * as bootstrap from "bootstrap";
+  import { isEqual, mapValues } from "lodash-es";
   import { useRoute, useRouter } from "vue-router";
   import { inject, onMounted, reactive, ref, watch } from "vue";
 
   import { getTable } from "@/services/table";
   import codeMirrorConfig from "./codeMirrorConfig";
+  import { serializeKeyForQuery } from "@/utils/binary";
   import { getItem, updateItem } from "@/services/item";
 
   export default {
@@ -143,7 +145,7 @@
             item.value = JSON.stringify(body, null, 2);
             router.replace({
               name: "edit-item",
-              query: { ...route.query, ...ref },
+              query: { ...route.query, ...mapValues(ref, serializeKeyForQuery) },
             });
           }
         } catch (error) {
@@ -166,7 +168,7 @@
           hasKeyChanged.value = false;
 
           Object.keys(route.query).forEach((key) => {
-            hasKeyChanged.value ||= originalItem[key] !== validItem[key];
+            hasKeyChanged.value ||= !isEqual(originalItem[key], validItem[key]);
           });
         } catch (error) {
           errorMsg.value = error.message;

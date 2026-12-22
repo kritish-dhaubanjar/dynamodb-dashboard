@@ -8,6 +8,13 @@ import { pick } from "lodash-es";
 const ItemService = new ItemServiceProvider();
 const FileService = new FileServiceProvider();
 
+/**
+ * The attribute definitions of a table also include the keys of its indexes, which items do not need to have.
+ */
+function getKeyDefinitions({ schema, attributeDefinitions }) {
+  return attributeDefinitions.filter(({ AttributeName }) => schema.includes(AttributeName));
+}
+
 export async function get(req, res, next) {
   try {
     const { tableName } = req.params;
@@ -82,7 +89,8 @@ export async function destroy(req, res, next) {
 export async function create(req, res, next) {
   try {
     const { tableName } = req.params;
-    const data = await ItemService.create(tableName, req.schema, req.body);
+    const item = normalizeKeys(req.body, getKeyDefinitions(req));
+    const data = await ItemService.create(tableName, req.schema, item);
     res.json(data);
   } catch (error) {
     next(error);
@@ -95,10 +103,10 @@ export async function update(req, res, next) {
     const { tableName } = req.params;
     const normalizedBody = {
       ref: normalizeKeys(ref, req.attributeDefinitions),
-      body,
+      body: normalizeKeys(body, getKeyDefinitions(req)),
     };
 
-    const isReplace = isPartialMatchWith(normalizedBody.ref, body, req.schema);
+    const isReplace = isPartialMatchWith(normalizedBody.ref, normalizedBody.body, req.schema);
 
     let data;
 
