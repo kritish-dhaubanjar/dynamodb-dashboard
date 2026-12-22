@@ -15,6 +15,8 @@ const routes = {
     RESTORE: "/database/restore/:uid",
     STREAM: "/database/stream/:uid",
     CONNECT: "/database/connect",
+    CONNECTIONS: "/database/connections",
+    CONNECTION: "/database/connections/:id",
     DISCONNECT: "/database/disconnect",
     ABORT: "/database/restore/abort",
   },

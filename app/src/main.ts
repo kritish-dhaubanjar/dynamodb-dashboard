@@ -3,6 +3,7 @@ import { createApp } from "vue";
 
 import { initDarkReader } from "@/utils/theme";
 import { handleResponseError } from "@/utils/connection";
+import { DEFAULT_CONNECTION_ID, addConnectionHeader, isUnknownConnection, selectConnection } from "@/utils/connections";
 
 import store from "@/store";
 
@@ -16,7 +17,7 @@ import "../node_modules/bootstrap/scss/bootstrap.scss";
 
 axios.interceptors.request.use((config) => {
   store.ui.setters.setIsLoading(true);
-  return config;
+  return addConnectionHeader(config);
 });
 
 axios.interceptors.response.use(
@@ -26,6 +27,14 @@ axios.interceptors.response.use(
   },
   (error) => {
     store.ui.setters.setIsLoading(false);
+
+    if (isUnknownConnection(error)) {
+      selectConnection(DEFAULT_CONNECTION_ID);
+      window.location.assign(router.resolve({ name: "home" }).href);
+
+      return Promise.reject(error);
+    }
+
     handleResponseError(error, router);
     return Promise.reject(error);
   },

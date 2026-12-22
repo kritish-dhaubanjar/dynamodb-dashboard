@@ -24,6 +24,23 @@
           </li>
         </ol>
         <div class="d-flex">
+          <select
+            v-if="connections.length > 1"
+            class="form-select form-select-sm rounded-0 w-auto me-3 mb-2"
+            aria-label="Connection"
+            :title="connections.find(({ id }) => id === connectionId)?.endpoint"
+            :value="connectionId"
+            @change="(event) => switchConnection((event.target as HTMLSelectElement).value)"
+          >
+            <option
+              v-for="{ id, name } in connections"
+              :key="id"
+              :value="id"
+            >
+              {{ name }}
+            </option>
+          </select>
+
           <i
             class="bi bi-gear me-3"
             type="button"
@@ -102,7 +119,58 @@
           </div>
           <div class="modal-body">
             <div class="card-body border-0">
+              <ul
+                v-if="connections.length > 1"
+                class="list-group rounded-0 mb-4"
+              >
+                <li
+                  v-for="{ id, name, endpoint } in connections"
+                  :key="id"
+                  class="list-group-item d-flex justify-content-between align-items-center"
+                >
+                  <span class="text-break">
+                    <b v-if="id === connectionId">{{ name }}</b>
+                    <template v-else>{{ name }}</template>
+                    <br />
+                    <small class="text-muted">{{ endpoint }}</small>
+                  </span>
+
+                  <button
+                    v-if="id !== DEFAULT_CONNECTION_ID"
+                    type="button"
+                    class="btn btn-outline-danger btn-sm rounded-0 ms-3"
+                    :aria-label="`Remove ${name}`"
+                    @click="removeConnection(id)"
+                  >
+                    Remove
+                  </button>
+                </li>
+              </ul>
+
               <div class="mb-3">
+                <div class="row mb-3">
+                  <div>
+                    <label
+                      class="form-label"
+                      for="connection-name"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id="connection-name"
+                      type="text"
+                      maxlength="100"
+                      class="form-control rounded-0"
+                      placeholder="eg: Staging"
+                      v-model="connectionName"
+                    />
+                    <div class="form-text">
+                      With a name, a connection is added and you can switch between them. Without a name, the current
+                      connection is changed.
+                    </div>
+                  </div>
+                </div>
+
                 <div class="row mb-3">
                   <div>
                     <label class="form-label">
@@ -212,8 +280,9 @@
   import { useRoute, useRouter } from "vue-router";
   import * as DatabaseService from "@/services/database";
   import SearchDropdown from "@/components/common/SearchDropdown.vue";
-  import { inject, ref, reactive, computed } from "vue";
+  import { inject, onMounted, ref, reactive, computed } from "vue";
   import { AWS_REGIONS, AWS_DYNAMODB_ENDPOINTS } from "@/constants/dynamodb";
+  import { DEFAULT_CONNECTION_ID, getConnectionId, selectConnection } from "@/utils/connections";
   import { isDarkReaderEnabled, setDarkReader } from "@/utils/theme";
 
   const route = useRoute();
@@ -243,8 +312,52 @@
     }
   };
 
+  const connectionId = getConnectionId();
+  const connectionName = ref("");
+  const connections = ref<DatabaseService.Connection[]>([]);
+
+  onMounted(async () => {
+    try {
+      connections.value = await DatabaseService.getConnections();
+    } catch {
+      // The current connection still works.
+    }
+  });
+
+  // The databases have different tables, so there is nothing to keep of the current page.
+  const switchConnection = (id: string) => {
+    selectConnection(id);
+    window.location.assign(router.resolve({ name: "home" }).href);
+  };
+
+  const removeConnection = async (id: string) => {
+    try {
+      await DatabaseService.removeConnection(id);
+
+      if (id === connectionId) {
+        switchConnection(DEFAULT_CONNECTION_ID);
+        return;
+      }
+
+      connections.value = connections.value.filter((connection) => connection.id !== id);
+    } catch (error) {
+      toast.className = "text-bg-danger";
+      toast.message = error.response?.data?.message ?? error.message;
+      const toastEl = new bootstrap.Toast(toastRef.value, { delay: 1000 });
+      setTimeout(() => toastEl.show(), 0);
+    }
+  };
+
   const connect = async () => {
     try {
+      const name = connectionName.value.trim();
+
+      if (name) {
+        const { id } = await DatabaseService.addConnection({ name, credentials });
+        switchConnection(id);
+        return;
+      }
+
       await DatabaseService.connect({ credentials });
       window.location.reload();
     } catch (error) {

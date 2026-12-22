@@ -1,5 +1,5 @@
 import EventEmitter from "events";
-import AWS from "../config/aws";
+import { getCurrentConnection } from "../config/connections";
 import DatabaseServiceProvider from "../services/database.service";
 import { EVENTS } from "../constants/event";
 
@@ -9,7 +9,7 @@ let abortController = new AbortController();
 export async function index(req, res, next) {
   try {
     const { credentials } = req.body;
-    const DatabaseService = new DatabaseServiceProvider(AWS, credentials);
+    const DatabaseService = new DatabaseServiceProvider(getCurrentConnection(), credentials);
     const data = await DatabaseService.all();
 
     res.json(data);
@@ -75,7 +75,7 @@ export async function restore(req, res, next) {
 
     abortController = new AbortController();
 
-    const DatabaseService = new DatabaseServiceProvider(AWS, credentials);
+    const DatabaseService = new DatabaseServiceProvider(getCurrentConnection(), credentials);
     const data = DatabaseService.restore(tables, uid, isSchemaOnly, eventEmitter, abortController);
 
     res.json(data);
