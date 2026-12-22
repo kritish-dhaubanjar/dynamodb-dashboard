@@ -258,14 +258,6 @@ export default class ItemTools {
 
             IndexName: z.string().optional().describe("The name of a secondary index to query."),
 
-            ExclusiveStartKey: z
-              .record(z.string(), z.any())
-              .refine((schema) => Object.keys(schema).length <= 2, {
-                message: "ExclusiveStartKey can contain a maximum of 2 attributes (partition key and sort key).",
-              })
-              .optional()
-              .describe("Primary key of the first item that this operation will evaluate."),
-
             KeyConditionExpression: z
               .string()
               .optional()
@@ -278,6 +270,7 @@ export default class ItemTools {
 
             ExpressionAttributeNames: z
               .record(z.string(), z.string())
+              .optional()
               .describe("One or more substitution tokens for attribute names."),
 
             ExpressionAttributeValues: z
@@ -325,7 +318,6 @@ export default class ItemTools {
         KeyConditionExpression,
         FilterExpression,
         ExpressionAttributeNames,
-        ExclusiveStartKey,
         ExpressionAttributeValues,
       }) => {
         const url = interpolate(routes.ITEM.COUNT, { tableName: TableName });
@@ -335,7 +327,6 @@ export default class ItemTools {
             IndexName,
             FilterExpression,
             ScanIndexForward,
-            ExclusiveStartKey,
             KeyConditionExpression,
             ExpressionAttributeNames,
             ExpressionAttributeValues,
