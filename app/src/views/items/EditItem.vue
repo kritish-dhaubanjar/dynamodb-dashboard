@@ -37,6 +37,16 @@
 
       <div class="d-flex justify-content-end">
         <button
+          type="button"
+          class="btn btn-outline-secondary rounded-0 me-auto"
+          title="Format JSON (Shift+Alt+F)"
+          :disabled="!isValid"
+          @click="format"
+        >
+          Format
+        </button>
+
+        <button
           class="btn btn-primary rounded-0"
           type="button"
           :disabled="!isValid || store.ui.state.isLoading"
@@ -89,15 +99,17 @@
 <script lang="ts">
   import * as bootstrap from "bootstrap";
   import { useRoute, useRouter } from "vue-router";
+  import { StateEffect } from "@codemirror/state";
   import { inject, onMounted, reactive, ref, watch } from "vue";
 
   import { getTable } from "@/services/table";
   import codeMirrorConfig from "./codeMirrorConfig";
   import { getItem, updateItem } from "@/services/item";
+  import { formatDocument, formatShortcut } from "./formatDocument";
 
   export default {
     setup() {
-      let codeMirror;
+      let codeMirror: any;
       const item = ref("{}");
       const editItem = ref("{}");
       const errorMsg = ref("");
@@ -155,6 +167,11 @@
         }
       };
 
+      const format = () => {
+        formatDocument(codeMirror);
+        codeMirror.focus();
+      };
+
       watch([item, editItem], ([original, edited]) => {
         isValid.value = false;
         errorMsg.value = "";
@@ -177,6 +194,7 @@
       // https://codemirror.net/
       onMounted(async () => {
         codeMirror = codeMirrorConfig(textAreaRef, editItem);
+        codeMirror.dispatch({ effects: StateEffect.appendConfig.of(formatShortcut) });
 
         await initItem();
 
@@ -207,6 +225,7 @@
         toast,
         toastRef,
         cancel,
+        format,
         save,
         errorMsg,
       };
