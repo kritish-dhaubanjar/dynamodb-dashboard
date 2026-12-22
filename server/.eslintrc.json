@@ -19,6 +19,30 @@
         "caughtErrorsIgnorePattern": "^_"
       }
     ],
-    "default-param-last": "warn"
+    "default-param-last": "warn",
+
+    "consistent-return": "warn",
+    "default-case": "warn",
+    "no-shadow": "warn",
+
+    "import/no-unresolved": ["error", { "commonjs": true, "caseSensitive": true, "ignore": ["^dotenv/config$"] }],
+    "no-constant-condition": ["warn", { "checkLoops": false }],
+    "no-param-reassign": ["error", { "props": false }],
+    "no-restricted-syntax": ["error", "ForInStatement", "LabeledStatement", "WithStatement"],
+    "no-use-before-define": ["error", { "functions": false, "classes": true, "variables": false }],
+
+    "class-methods-use-this": "off",
+    "import/extensions": "off",
+    "import/order": "off",
+    "no-await-in-loop": "off",
+    "no-continue": "off",
+    "no-extra-boolean-cast": "off",
+    "no-lonely-if": "off",
+    "no-new": "off",
+    "no-plusplus": "off",
+    "no-promise-executor-return": "off",
+    "object-shorthand": "off",
+    "prefer-destructuring": "off",
+    "spaced-comment": "off"
   }
 }

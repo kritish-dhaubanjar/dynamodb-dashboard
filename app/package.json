@@ -12,8 +12,8 @@
     "test": "vitest run",
     "prettify": "prettier --write 'src/**/*.{js,ts,vue,css}'",
     "prettier": "prettier --list-different 'src/**/*.{js,ts,vue,css}'",
-    "lint": "eslint src/**/*.{ts,vue}",
-    "lint:fix": "eslint src/**/*.{ts,vue} --fix"
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -35,6 +35,7 @@
     "vue-router": "^5.7.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.2",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tsconfig/node22": "^22.0.8",
     "@types/bootstrap": "^5.2.11",
