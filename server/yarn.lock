@@ -2,20 +2,6 @@
 # yarn lockfile v1
 
 
-"@aws-sdk/client-dynamodb-streams@^3.1000.0":
-  version "3.1194.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1194.0.tgz#661a886d2fb00406645e17e8f55b80c7e1bad991"
-  integrity sha512-WLP7j0aJI8UQH1oIQR7RxkLN7Mi2n3UT1/MaOfleYexHy8uAN4zrKiQtLXPX6unGvbG+gRavlgY+1GsEYGh1sQ==
-  dependencies:
-    "@aws-sdk/core" "^3.982.2"
-    "@aws-sdk/credential-provider-node" "^3.973.2"
-    "@aws-sdk/types" "^3.975.2"
-    "@smithy/core" "^3.43.2"
-    "@smithy/fetch-http-handler" "^5.8.1"
-    "@smithy/node-http-handler" "^4.14.2"
-    "@smithy/types" "^4.21.0"
-    tslib "^2.6.2"
-
 "@aws-sdk/client-dynamodb@^3.1194.0", "@aws-sdk/client-dynamodb@^3.154.0":
   version "3.1194.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb/-/client-dynamodb-3.1194.0.tgz#af96e89079310d6472f986aa0e4f702047701e2f"

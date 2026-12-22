@@ -24,7 +24,16 @@
       %
     </p>
 
-    <div v-if="store.dynamodb.state.ExclusiveStartKey">
+    <button
+      v-if="props.isFetching"
+      type="button"
+      class="btn btn-outline-secondary btn-sm rounded-0 ms-3"
+      @click.prevent="emit('cancel')"
+    >
+      Cancel
+    </button>
+
+    <div v-else-if="store.dynamodb.state.ExclusiveStartKey">
       <button
         type="button"
         :disabled="props.disabled"
@@ -40,11 +49,12 @@
 <script setup lang="ts">
   import { inject } from "vue";
 
-  const emit = defineEmits(["next"]);
+  const emit = defineEmits(["next", "cancel"]);
 
   const store: any = inject("store");
 
   const props = defineProps({
     disabled: Boolean,
+    isFetching: Boolean,
   });
 </script>

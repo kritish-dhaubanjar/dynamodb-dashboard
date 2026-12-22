@@ -1,16 +1,16 @@
-import EditItem from "@/views/items/EditItem.vue";
-import HomeTable from "@/views/items/HomeTable.vue";
-import CreateItem from "@/views/items/CreateItem.vue";
-
-import EditTable from "@/views/table/EditTable.vue";
-import ConnectDatabase from "@/views/database/ConnectDatabase.vue";
-import TableSchema from "@/views/table/TableSchema.vue";
-import CreateTable from "@/views/table/CreateTable.vue";
-import RestoreTables from "@/views/table/RestoreTables.vue";
-import TableTTL from "@/views/table/TableTTL.vue";
-import TableStreams from "@/views/table/TableStreams.vue";
-
 import { createRouter, createWebHistory } from "vue-router";
+
+// Each page is loaded when it is first opened.
+const EditItem = () => import("@/views/items/EditItem.vue");
+const HomeTable = () => import("@/views/items/HomeTable.vue");
+const CreateItem = () => import("@/views/items/CreateItem.vue");
+const EditTable = () => import("@/views/table/EditTable.vue");
+const ConnectDatabase = () => import("@/views/database/ConnectDatabase.vue");
+const TableSchema = () => import("@/views/table/TableSchema.vue");
+const CreateTable = () => import("@/views/table/CreateTable.vue");
+const RestoreTables = () => import("@/views/table/RestoreTables.vue");
+const TableTTL = () => import("@/views/table/TableTTL.vue");
+const TableStreams = () => import("@/views/table/TableStreams.vue");
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -102,14 +102,6 @@ const router = createRouter({
         name: "Items",
       },
     },
-    /*{
-      path: "/about",
-      name: "about",
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import("../views/AboutView.vue"),
-    },*/
   ],
 });
 

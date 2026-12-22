@@ -3,7 +3,7 @@ import { isNil } from "lodash-es";
 import ROUTES from "../constants/routes";
 import { interpolate } from "../utils/string";
 
-export async function queryItems(tableName: string, params: any) {
+export async function queryItems(tableName: string, params: any, signal?: AbortSignal) {
   const url = interpolate(ROUTES.ITEM.QUERY, { tableName });
 
   const filteredParams: any = {};
@@ -14,12 +14,12 @@ export async function queryItems(tableName: string, params: any) {
     }
   });
 
-  const { data } = await axios.post(url, filteredParams);
+  const { data } = await axios.post(url, filteredParams, { signal });
 
   return data;
 }
 
-export async function scanItems(tableName: string, params: any) {
+export async function scanItems(tableName: string, params: any, signal?: AbortSignal) {
   const url = interpolate(ROUTES.ITEM.SCAN, { tableName });
 
   const filteredParams: any = {};
@@ -30,12 +30,12 @@ export async function scanItems(tableName: string, params: any) {
     }
   });
 
-  const { data } = await axios.post(url, filteredParams);
+  const { data } = await axios.post(url, filteredParams, { signal });
 
   return data;
 }
 
-export async function countItems(tableName: string, params: any) {
+export async function countItems(tableName: string, params: any, signal?: AbortSignal) {
   const url = interpolate(ROUTES.ITEM.COUNT, { tableName });
 
   const filteredParams: any = {};
@@ -49,7 +49,7 @@ export async function countItems(tableName: string, params: any) {
   delete filteredParams.Limit;
   delete filteredParams.ExclusiveStartKey;
 
-  const { data } = await axios.post(url, filteredParams);
+  const { data } = await axios.post(url, filteredParams, { signal });
 
   return data;
 }

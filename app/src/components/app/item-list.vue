@@ -338,8 +338,6 @@
   import { useRouter } from "vue-router";
   import { destroyItems, truncateItems } from "@/services/item";
   import { formatCellDisplay, serializeKeyForQuery } from "@/utils/binary";
-  import { openSearchPanel } from "@codemirror/search";
-  import codeMirrorConfig from "@/views/items/codeMirrorConfig";
   import { computed, inject, onMounted, ref, watch, watchEffect, reactive, nextTick } from "vue";
 
   import { SORT_ORDER, SORTS } from "../../constants/sort";
@@ -509,7 +507,6 @@
 
   onMounted(() => {
     modal.value = new bootstrap.Modal(modalRef.value, {});
-    codeMirrorRef.value = codeMirrorConfig(textAreaRef, {}, true);
   });
 
   const handleItem = (item: object) => {
@@ -625,7 +622,15 @@
     navigator.clipboard.writeText(value);
   };
 
-  const offcanvas = (item) => {
+  const offcanvas = async (item) => {
+    // The editor is large, so it is only loaded when an item is previewed.
+    const [{ default: codeMirrorConfig }, { openSearchPanel }] = await Promise.all([
+      import("@/views/items/codeMirrorConfig"),
+      import("@codemirror/search"),
+    ]);
+
+    codeMirrorRef.value ??= codeMirrorConfig(textAreaRef, {}, true);
+
     const bsOffcanvas = new bootstrap.Offcanvas(offcanvasRef.value);
 
     const href = handleItem(item);

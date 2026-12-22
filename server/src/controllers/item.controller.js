@@ -8,6 +8,21 @@ import { pick } from "lodash-es";
 const ItemService = new ItemServiceProvider();
 const FileService = new FileServiceProvider();
 
+/**
+ * @param {import("express").Response} res
+ *
+ * @returns {AbortSignal} aborted when the client disconnects before it gets the response
+ */
+function getAbortSignal(res) {
+  const controller = new AbortController();
+
+  res.on("close", () => {
+    if (!res.writableFinished) controller.abort();
+  });
+
+  return controller.signal;
+}
+
 export async function get(req, res, next) {
   try {
     const { tableName } = req.params;
@@ -25,31 +40,40 @@ export async function get(req, res, next) {
 }
 
 export async function scan(req, res, next) {
+  const abortSignal = getAbortSignal(res);
+
   try {
     const { tableName } = req.params;
-    const data = await ItemService.fetch(OPERATIONS.SCAN, tableName, req.body);
+    const data = await ItemService.fetch(OPERATIONS.SCAN, tableName, req.body, { abortSignal });
     res.json(data);
   } catch (error) {
+    if (abortSignal.aborted) return;
     next(error);
   }
 }
 
 export async function query(req, res, next) {
+  const abortSignal = getAbortSignal(res);
+
   try {
     const { tableName } = req.params;
-    const data = await ItemService.fetch(OPERATIONS.QUERY, tableName, req.body);
+    const data = await ItemService.fetch(OPERATIONS.QUERY, tableName, req.body, { abortSignal });
     res.json(data);
   } catch (error) {
+    if (abortSignal.aborted) return;
     next(error);
   }
 }
 
 export async function count(req, res, next) {
+  const abortSignal = getAbortSignal(res);
+
   try {
     const { tableName } = req.params;
-    const data = await ItemService.count(tableName, req.schema, req.body);
+    const data = await ItemService.count(tableName, req.schema, req.body, { abortSignal });
     res.json(data);
   } catch (error) {
+    if (abortSignal.aborted) return;
     next(error);
   }
 }
