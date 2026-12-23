@@ -44,6 +44,17 @@ export async function query(req, res, next) {
   }
 }
 
+export async function execute(req, res, next) {
+  try {
+    const { tableName } = req.params;
+    const { operation, params } = req.body;
+    const data = await ItemService.execute(operation, tableName, params);
+    res.json(data);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function count(req, res, next) {
   try {
     const { tableName } = req.params;

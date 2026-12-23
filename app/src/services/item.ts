@@ -35,6 +35,14 @@ export async function scanItems(tableName: string, params: any) {
   return data;
 }
 
+export async function executeItems(tableName: string, operation: "scan" | "query", params: object) {
+  const url = interpolate(ROUTES.ITEM.EXECUTE, { tableName });
+
+  const { data } = await axios.post(url, { operation, params });
+
+  return data;
+}
+
 export async function countItems(tableName: string, params: any) {
   const url = interpolate(ROUTES.ITEM.COUNT, { tableName });
 

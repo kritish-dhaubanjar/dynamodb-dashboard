@@ -25,6 +25,7 @@ const routes = {
     SCAN: "/tables/:tableName/items/scan",
     QUERY: "/tables/:tableName/items/query",
     COUNT: "/tables/:tableName/items/count",
+    EXECUTE: "/tables/:tableName/items/execute",
     TRUNCATE: "/tables/:tableName/items/truncate",
     DELETE: "/tables/:tableName/items/delete",
     UPLOAD: "/tables/:tableName/items/upload",
