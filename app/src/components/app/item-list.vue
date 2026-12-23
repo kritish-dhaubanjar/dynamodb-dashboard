@@ -338,6 +338,7 @@
   import { useRouter } from "vue-router";
   import { destroyItems, truncateItems } from "@/services/item";
   import { formatCellDisplay, serializeKeyForQuery } from "@/utils/binary";
+  import { selectHeaders } from "@/utils/attributes";
   import { openSearchPanel } from "@codemirror/search";
   import codeMirrorConfig from "@/views/items/codeMirrorConfig";
   import { computed, inject, onMounted, ref, watch, watchEffect, reactive, nextTick } from "vue";
@@ -364,7 +365,11 @@
 
   const selectedItems = ref([]);
 
-  const headers = computed(() => store.ui.state.table.headers ?? []);
+  const headers = computed(() => {
+    const { headers, attributes } = store.ui.state.table;
+
+    return selectHeaders(headers ?? [], attributes);
+  });
 
   const items = computed(() => {
     // TODO: Fix this
@@ -413,6 +418,14 @@
       sort.order = SORTS[1];
     }
   };
+
+  // Without its column, there is no way to see or change the order.
+  watch(headers, (names) => {
+    if (sort.key && names.length && !names.includes(sort.key)) {
+      sort.key = null;
+      sort.order = null;
+    }
+  });
   /* SORT */
 
   /* SCROLL */
@@ -433,18 +446,15 @@
     }
   });
 
-  watch(
-    () => items.value,
-    async () => {
-      await nextTick(() => {
-        // TODO: Fix the TS issue
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        //@ts-ignore
-        scrollbar.value.style.width = `${+table.value.scrollWidth}px`;
-        scrollcontainer.value.style.marginLeft = `${+twocolumns.value.scrollWidth + 14}px`;
-      });
-    },
-  );
+  watch([items, headers], async () => {
+    await nextTick(() => {
+      // TODO: Fix the TS issue
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      //@ts-ignore
+      scrollbar.value.style.width = `${+table.value.scrollWidth}px`;
+      scrollcontainer.value.style.marginLeft = `${+twocolumns.value.scrollWidth + 14}px`;
+    });
+  });
 
   watch(
     selectedItems,
@@ -457,22 +467,19 @@
   /* RESIZE */
   const widths = ref([]);
 
-  watch(
-    () => items.value,
-    async () => {
-      await nextTick(() => {
-        const metarows = metatbody.value?.getElementsByTagName("tr")?.[0];
-        const metacells = metarows?.getElementsByTagName("td");
+  watch([items, headers], async () => {
+    await nextTick(() => {
+      const metarows = metatbody.value?.getElementsByTagName("tr")?.[0];
+      const metacells = metarows?.getElementsByTagName("td");
 
-        const rows = tbody.value?.getElementsByTagName("tr")?.[0];
-        const cells = rows?.getElementsByTagName("td");
+      const rows = tbody.value?.getElementsByTagName("tr")?.[0];
+      const cells = rows?.getElementsByTagName("td");
 
-        if (cells && metacells) {
-          widths.value = [...metacells, ...cells].map((td) => td.getBoundingClientRect()?.width);
-        }
-      });
-    },
-  );
+      if (cells && metacells) {
+        widths.value = [...metacells, ...cells].map((td) => td.getBoundingClientRect()?.width);
+      }
+    });
+  });
   /* RESIZE */
 
   const handleScrollbarPosition = throttle((event) => {

@@ -7,6 +7,7 @@ const state = reactive({
     page: 1,
     rows: [],
     headers: [] as string[],
+    attributes: [] as string[],
     selectedRows: 0,
     count: 0,
     scannedCount: 0,
@@ -33,6 +34,9 @@ const setters = {
       state.table.count = 0;
       state.table.scannedCount = 0;
     }
+  },
+  setAttributes: (attributes: string[]) => {
+    state.table.attributes = attributes;
   },
   setPage: (page: number) => {
     state.table.page = page;
