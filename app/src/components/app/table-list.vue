@@ -36,21 +36,35 @@
         class="list-group-item py-2"
         @click="navigate"
       >
-        <div class="form-check">
-          <input
-            class="form-check-input"
-            name="table"
-            type="radio"
-            :value="tableName"
-            :id="tableName"
-            :checked="tableName === (activeTableName ?? store.table.state.Table.TableName)"
-          />
-          <label
-            class="form-check-label ps-3 text-break"
-            :for="tableName"
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              name="table"
+              type="radio"
+              :value="tableName"
+              :id="tableName"
+              :checked="tableName === (activeTableName ?? store.table.state.Table.TableName)"
+            />
+            <label
+              class="form-check-label ps-3 text-break"
+              :for="tableName"
+            >
+              {{ tableName }}
+            </label>
+          </div>
+          <button
+            type="button"
+            class="btn btn-link p-0 border-0"
+            :aria-label="isBookmarked(tableName) ? 'Remove bookmark' : 'Bookmark table'"
+            :title="isBookmarked(tableName) ? 'Remove bookmark' : 'Bookmark table'"
+            @click.stop="toggleBookmark(tableName)"
           >
-            {{ tableName }}
-          </label>
+            <i
+              class="bi"
+              :class="isBookmarked(tableName) ? 'bi-star-fill' : 'bi-star'"
+            ></i>
+          </button>
         </div>
       </li>
     </router-link>
@@ -70,15 +84,38 @@
       const search = ref("");
       const activeTableName = toRef(props, "activeTableName");
 
-      const tableNames = computed(() =>
-        store.table.state.TableNames.filter((tableName: string) =>
+      const BOOKMARKS_KEY = "tableBookmarks";
+      const loadBookmarks = (): string[] => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) ?? "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      };
+      const bookmarks = ref<string[]>(loadBookmarks());
+
+      const isBookmarked = (tableName: string) => bookmarks.value.includes(tableName);
+      const toggleBookmark = (tableName: string) => {
+        bookmarks.value = isBookmarked(tableName)
+          ? bookmarks.value.filter((name) => name !== tableName)
+          : [...bookmarks.value, tableName];
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks.value));
+      };
+
+      const tableNames = computed(() => {
+        const filtered = store.table.state.TableNames.filter((tableName: string) =>
           tableName.toLowerCase().includes(search.value.toLowerCase()),
-        ),
-      );
+        );
+        return [
+          ...filtered.filter((tableName: string) => isBookmarked(tableName)),
+          ...filtered.filter((tableName: string) => !isBookmarked(tableName)),
+        ];
+      });
 
       // TODO: fix this
       // eslint-disable-next-line vue/no-dupe-keys
-      return { activeTableName, tableNames, search, store };
+      return { activeTableName, tableNames, search, store, isBookmarked, toggleBookmark };
     },
   };
 </script>
