@@ -73,7 +73,7 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
   const attributeValues: any = {};
 
   // PK
-  if (pk && parameters.keys.pk.value) {
+  if (parameters.keys.pk.value) {
     pkConditionExpression = `#${pk.AttributeName} ${parameters.keys.pk.condition} :${pk.AttributeName}`;
 
     attributeNames[`#${pk.AttributeName}`] = pk.AttributeName;
@@ -81,7 +81,7 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
   }
 
   // SK
-  if (pk && parameters.keys.sk) {
+  if (parameters.keys.sk) {
     if (sk && parameters.keys.sk.value1) {
       attributeNames[`#${sk.AttributeName}`] = sk.AttributeName;
 
@@ -159,13 +159,12 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
     ...(IndexName && { IndexName }),
 
     // KeyConditionExpression
-    ...(pk &&
-      parameters.keys.pk.value && {
-        KeyConditionExpression:
-          sk && parameters.keys.sk?.value1
-            ? [pkConditionExpression, skConditionExpression].join(" and ")
-            : pkConditionExpression,
-      }),
+    ...(parameters.keys.pk.value && {
+      KeyConditionExpression:
+        sk && parameters.keys.sk?.value1
+          ? [pkConditionExpression, skConditionExpression].join(" and ")
+          : pkConditionExpression,
+    }),
 
     // FilterExpression
     ...(Object.keys(filters).length && {
