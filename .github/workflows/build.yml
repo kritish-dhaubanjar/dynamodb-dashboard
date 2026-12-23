@@ -20,5 +20,13 @@ jobs:
       with:
         node-version: 22
 
+    - name: Test server
+      working-directory: server
+      run: yarn install --frozen-lockfile && yarn test
+
+    - name: Test app
+      working-directory: app
+      run: yarn install --frozen-lockfile && yarn test
+
     - name: Publish (--dry-run)
       run: make publish

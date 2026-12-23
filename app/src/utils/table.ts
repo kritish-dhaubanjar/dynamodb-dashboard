@@ -1,3 +1,4 @@
+import { joinFilters, listFilters, pruneFilters } from "./filters";
 import { generateString } from "./string";
 
 export function generateTableHeaders(items = [], { KeySchema = [] }) {
@@ -66,6 +67,10 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
   const { pk, sk } = getKeySchemaWithAttributeType({ table, indexName });
 
   if (!pk || !parameters?.keys) return;
+
+  // The filters are converted one by one, and grouped at the end.
+  const group = pruneFilters({ operator: parameters.operator, filters: parameters.scan ?? [] });
+  parameters = { ...parameters, scan: listFilters(group) };
 
   let skConditionExpression = "";
   let pkConditionExpression = "";
@@ -168,7 +173,7 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
 
     // FilterExpression
     ...(Object.keys(filters).length && {
-      FilterExpression: filters.join(" and "),
+      FilterExpression: joinFilters(group, filters),
     }),
 
     // ExpressionAttributeNames
