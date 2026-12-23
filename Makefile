@@ -1,7 +1,7 @@
 NPM=npm
 YARN=yarn
 NODE=node
-VERSION=1.27.6
+VERSION=1.27.7
 APP=dynamodb-dashboard
 # hub.docker.com
 USERNAME=kritishdhaubanjar
