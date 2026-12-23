@@ -85,6 +85,7 @@
       const activeTableName = toRef(props, "activeTableName");
 
       const BOOKMARKS_KEY = "tableBookmarks";
+
       const loadBookmarks = (): string[] => {
         try {
           const parsed = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) ?? "[]");
@@ -93,13 +94,16 @@
           return [];
         }
       };
+
       const bookmarks = ref<string[]>(loadBookmarks());
 
       const isBookmarked = (tableName: string) => bookmarks.value.includes(tableName);
+
       const toggleBookmark = (tableName: string) => {
         bookmarks.value = isBookmarked(tableName)
           ? bookmarks.value.filter((name) => name !== tableName)
           : [...bookmarks.value, tableName];
+
         localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks.value));
       };
 
