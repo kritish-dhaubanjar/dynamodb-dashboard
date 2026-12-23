@@ -10,17 +10,25 @@ import {
 // https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SQLtoNoSQL.CreateTable.html
 // https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBMapper.DataTypes.html
 
+// On-demand tables, and their indexes, do not have a capacity.
+const CapacitySchema = Joi.when("/BillingMode", {
+  is: "PAY_PER_REQUEST",
+  then: Joi.forbidden(),
+  otherwise: ProvisionedThroughputSchema,
+});
+
 export const create = Joi.object({
   TableName: Joi.string().required(),
   KeySchema: KeySchemaSchema,
   AttributeDefinitions: AttributeDefinitionsSchema,
-  ProvisionedThroughput: ProvisionedThroughputSchema,
+  BillingMode: Joi.string().valid("PROVISIONED", "PAY_PER_REQUEST"),
+  ProvisionedThroughput: CapacitySchema,
   GlobalSecondaryIndexes: Joi.array().items(
     Joi.object({
       IndexName: Joi.string().required(),
       KeySchema: KeySchemaSchema,
       Projection: ProjectionSchema,
-      ProvisionedThroughput: ProvisionedThroughputSchema,
+      ProvisionedThroughput: CapacitySchema,
     }),
   ),
   LocalSecondaryIndexes: Joi.array().items(
