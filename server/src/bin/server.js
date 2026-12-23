@@ -9,7 +9,6 @@ import compression from "compression";
 import errorHandler from "../errors/handler";
 
 AWS.initialize();
-AWS.initializeStreams();
 
 export default ({ port, host, debug, prefix }) => {
   const root = `http://${host}:${port}`;

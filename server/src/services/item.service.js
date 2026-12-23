@@ -4,6 +4,8 @@ import AWS from "../config/aws";
 import { deserialize, serialize } from "../utils/dynamodb";
 import { OPERATIONS } from "../constants/dynamodb";
 
+const LIMIT_GROWTH = 4;
+
 export default class ItemServiceProvider {
   /**
    * @param {AWS} _AWS_
@@ -30,6 +32,7 @@ export default class ItemServiceProvider {
 
     const items = [];
     let scannedCount = 0;
+    const { Limit: pageSize } = params;
 
     // Slice
     let intermediateExclusiveStartKey = params.ExclusiveStartKey;
@@ -45,7 +48,13 @@ export default class ItemServiceProvider {
       // Slice
       intermediateExclusiveStartKey ||= response.LastEvaluatedKey;
 
-      if (items.length >= params.Limit) break;
+      if (items.length >= pageSize) break;
+
+      // Limit applies to the items that are read, before they are filtered. If the filter leaves too few of them, read
+      // more at once, instead of sending a request for each page of the table.
+      if (params.FilterExpression) {
+        params.Limit *= LIMIT_GROWTH;
+      }
     } while (params.ExclusiveStartKey);
 
     /* Slice
@@ -56,7 +65,7 @@ export default class ItemServiceProvider {
      * slice = [a,b,c,d,e,f,g,h,i,j]
      * ExclusiveStartKey = pick(j, Object.keys(g))
      */
-    const slice = items.slice(0, params.Limit);
+    const slice = items.slice(0, pageSize);
 
     if (items.length > slice.length) {
       const item = slice.at(-1);
@@ -132,10 +141,11 @@ export default class ItemServiceProvider {
    * @param {string} tableName
    * @param {object} conditions
    * @param {function} callback
+   * @param {{ abortSignal?: AbortSignal }} options
    *
    * @returns {Promise<{ Count: number, ScannedCount: number }>}
    */
-  async all(tableName, conditions, callback = async () => {}) {
+  async all(tableName, conditions, callback = async () => {}, options = {}) {
     let count = 0;
     let scannedCount = 0;
 
@@ -148,7 +158,7 @@ export default class ItemServiceProvider {
     const operation = Boolean(params.KeyConditionExpression) ? OPERATIONS.QUERY : OPERATIONS.SCAN;
 
     do {
-      const response = await this.AWS.document[operation](params);
+      const response = await this.AWS.document[operation](params, options);
 
       await callback(tableName, response.Items);
 
@@ -250,13 +260,13 @@ export default class ItemServiceProvider {
    *
    * @returns {Promise<{ Count: number, ScannedCount: number }>}
    */
-  async count(tableName, schema, conditions) {
+  async count(tableName, schema, conditions, options = {}) {
     const expressions = {
       ...conditions,
       ProjectionExpression: schema.join(", "),
     };
 
-    const response = await this.all(tableName, expressions);
+    const response = await this.all(tableName, expressions, undefined, options);
     return response;
   }
 

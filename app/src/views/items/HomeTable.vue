@@ -126,7 +126,9 @@
           <br />
           <RetrieveNext
             :disabled="store.ui.state.isLoading"
+            :is-fetching="isFetching"
             @next="fetchHandler"
+            @cancel="cancelFetch"
           />
 
           <TableActions
@@ -402,9 +404,10 @@
 </template>
 
 <script setup lang="ts">
+  import axios from "axios";
   import * as bootstrap from "bootstrap";
   import { useRoute, useRouter } from "vue-router";
-  import { computed, inject, onBeforeMount, onMounted, reactive, ref, watch } from "vue";
+  import { computed, inject, onBeforeMount, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 
   import { truncateItems, uploadItems } from "@/services/item";
   import { deleteTable, truncateTable, getTable, getTables } from "@/services/table";
@@ -446,6 +449,16 @@
 
   const prefetchedPageCount = computed(() => Math.ceil(rows.value.length / limit.value));
 
+  const isFetching = ref(false);
+  let fetchController: AbortController | null = null;
+
+  const cancelFetch = () => fetchController?.abort();
+
+  onBeforeUnmount(cancelFetch);
+
+  /**
+   * Fetches the next items, and returns false if that was canceled, by the user or by a newer request.
+   */
   const fetchHandler = async () => {
     selection.count = 0;
     selection.isSelected = false;
@@ -456,22 +469,39 @@
 
     let data;
 
+    cancelFetch();
+    const controller = new AbortController();
+    fetchController = controller;
+    isFetching.value = true;
+
     try {
       // SCAN/QUERY
       if (route.query.operation === "QUERY") {
-        data = await queryItems(table.TableName, dynamodb);
+        data = await queryItems(table.TableName, dynamodb, controller.signal);
       } else {
-        data = await scanItems(table.TableName, dynamodb);
+        data = await scanItems(table.TableName, dynamodb, controller.signal);
       }
+
+      if (controller.signal.aborted) return false;
 
       store.dynamodb.setters.init({ ...dynamodb, ...data });
       store.ui.setters.setTable(table, [...rows, ...data.Items], data.Count, data.ScannedCount);
     } catch (error: any) {
+      if (axios.isCancel(error)) return false;
+
       toast.className = "text-bg-danger";
-      toast.message = error.response.data.message ?? error.message;
+      toast.message = error.response?.data?.message ?? error.message;
       const toastEl = new bootstrap.Toast(toastRef.value, { delay: 5000 });
       setTimeout(() => toastEl.show(), 0);
+    } finally {
+      if (fetchController === controller) {
+        fetchController = null;
+        isFetching.value = false;
+        store.ui.setters.setIsLoading(false);
+      }
     }
+
+    return true;
   };
 
   onBeforeMount(async () => {
@@ -557,6 +587,8 @@
 
       {
         if (tableName !== old_tableName) {
+          cancelFetch();
+
           // @RESET
           store.dynamodb.setters.init({});
           store.ui.setters.setTable({}, []);
@@ -577,6 +609,8 @@
       }
 
       if (old_parameters !== _parameters || old_indexName !== _indexName || old_requestId !== requestId) {
+        cancelFetch();
+
         const parameters = JSON.parse(decodeURIComponent(_parameters?.toString() ?? "{}"));
 
         const dynamodb = { ...store.dynamodb.state };
@@ -617,7 +651,7 @@
         // @INIT
         do {
           pageCount++;
-          await fetchHandler();
+          if (!(await fetchHandler())) return;
           if (!store.dynamodb.state.ExclusiveStartKey) break;
         } while (pageCount < page);
 

@@ -25,7 +25,11 @@ axios.interceptors.response.use(
     return response;
   },
   (error) => {
-    store.ui.setters.setIsLoading(false);
+    // Another request may have replaced the canceled one, so whoever cancels a request resets the state.
+    if (!axios.isCancel(error)) {
+      store.ui.setters.setIsLoading(false);
+    }
+
     handleResponseError(error, router);
     return Promise.reject(error);
   },
