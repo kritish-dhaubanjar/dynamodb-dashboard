@@ -8,6 +8,7 @@ import { DynamoDBDocument } from "@aws-sdk/lib-dynamodb";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 
 import config from "../constants/config";
+import { createConnectionProxy, setDefaultConnection } from "./connections";
 import { DynamoDBStreams } from "@aws-sdk/client-dynamodb-streams";
 
 export class AWS {
@@ -103,4 +104,6 @@ export class AWS {
   }
 }
 
-export default new AWS();
+setDefaultConnection(new AWS());
+
+export default createConnectionProxy();

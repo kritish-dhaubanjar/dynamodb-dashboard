@@ -118,6 +118,15 @@
 
           <div class="d-flex justify-content-end pt-3">
             <button
+              v-if="getConnectionId() !== DEFAULT_CONNECTION_ID"
+              type="button"
+              class="btn btn-link me-auto"
+              @click="useDefaultConnection"
+            >
+              Use the default connection
+            </button>
+
+            <button
               type="submit"
               class="btn btn-primary rounded-0"
               :disabled="store.ui.state.isLoading"
@@ -147,6 +156,7 @@
   import { getTables } from "@/services/table";
   import { AWS_REGIONS, AWS_DYNAMODB_ENDPOINTS } from "@/constants/dynamodb";
   import { getErrorMessage } from "@/utils/connection";
+  import { DEFAULT_CONNECTION_ID, getConnectionId, selectConnection } from "@/utils/connections";
   import SearchDropdown from "@/components/common/SearchDropdown.vue";
 
   const route = useRoute();
@@ -184,6 +194,11 @@
       isChecking.value = false;
     }
   });
+
+  const useDefaultConnection = () => {
+    selectConnection(DEFAULT_CONNECTION_ID);
+    window.location.assign(router.resolve({ name: "home" }).href);
+  };
 
   const connect = async () => {
     connectError.value = null;

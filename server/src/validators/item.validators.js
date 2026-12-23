@@ -1,5 +1,6 @@
 import Joi from "joi";
 import multer from "multer";
+import { AsyncResource } from "async_hooks";
 import { scan, destroy, query, count } from "../schemas/item.joi";
 import TableServiceProvider from "../services/table.service";
 
@@ -172,7 +173,8 @@ export const upload = multer({
 });
 
 export async function validateUpload(req, res, next) {
-  upload.single("file")(req, res, async (error) => {
+  // The parser may call back outside of the context of the request, which would lose the selected connection.
+  const callback = AsyncResource.bind(async (error) => {
     if (error) {
       return next(error);
     }
@@ -191,4 +193,6 @@ export async function validateUpload(req, res, next) {
       next(error);
     }
   });
+
+  upload.single("file")(req, res, callback);
 }
