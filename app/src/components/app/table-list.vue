@@ -34,7 +34,7 @@
     >
       <li
         class="list-group-item py-2"
-        @click="navigate"
+        @click="navigate()"
       >
         <div class="d-flex justify-content-between align-items-center">
           <div class="form-check">
@@ -49,6 +49,7 @@
             <label
               class="form-check-label ps-3 text-break"
               :for="tableName"
+              @click.stop
             >
               {{ tableName }}
             </label>
