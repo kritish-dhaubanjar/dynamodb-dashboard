@@ -16,7 +16,7 @@ const routes = {
     STREAM: "/database/stream/:uid",
     CONNECT: "/database/connect",
     DISCONNECT: "/database/disconnect",
-    ABORT: "/database/restore/abort",
+    ABORT: "/database/restore/:uid/abort",
   },
   ITEM: {
     CREATE: "/tables/:tableName/items",

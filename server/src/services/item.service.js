@@ -1,6 +1,7 @@
-import { chunk, fromPairs, pick } from "lodash-es";
+import { fromPairs, pick } from "lodash-es";
 
 import AWS from "../config/aws";
+import { batchWrite } from "../utils/batch";
 import { deserialize, serialize } from "../utils/dynamodb";
 import { OPERATIONS } from "../constants/dynamodb";
 
@@ -101,29 +102,13 @@ export default class ItemServiceProvider {
    * @returns {Promise<Array<object>>}
    */
   async destroy(tableName, items) {
-    const chunks = chunk(items, 25);
-
-    const requests = chunks.map((chunkedItem) => ({
-      RequestItems: {
-        [tableName]: chunkedItem,
-      },
-    }));
-
-    const response = await Promise.all(requests.map(this.AWS.document.batchWrite.bind(this.AWS.document)));
+    const response = await batchWrite((...args) => this.AWS.document.batchWrite(...args), tableName, items);
 
     return response;
   }
 
   async batchCreate(tableName, items) {
-    const chunks = chunk(items, 25);
-
-    const requests = chunks.map((chunkedItem) => ({
-      RequestItems: {
-        [tableName]: chunkedItem,
-      },
-    }));
-
-    const response = await Promise.all(requests.map(this.AWS.document.batchWrite.bind(this.AWS.document)));
+    const response = await batchWrite((...args) => this.AWS.document.batchWrite(...args), tableName, items);
 
     return response;
   }

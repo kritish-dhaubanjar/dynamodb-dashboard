@@ -3,8 +3,23 @@ import AWS from "../config/aws";
 import DatabaseServiceProvider from "../services/database.service";
 import { EVENTS } from "../constants/event";
 
-const eventEmitter = new EventEmitter();
-let abortController = new AbortController();
+/**
+ * Each restore has its own emitter and abort controller, so that restores do not affect each other.
+ *
+ * @type {Map<string, { eventEmitter: EventEmitter, abortController: AbortController, isStarted: boolean }>}
+ */
+const restores = new Map();
+
+function getRestore(uid) {
+  if (!restores.has(uid)) {
+    const eventEmitter = new EventEmitter();
+    eventEmitter.once(EVENTS.CLOSE, () => restores.delete(uid));
+
+    restores.set(uid, { eventEmitter, abortController: new AbortController(), isStarted: false });
+  }
+
+  return restores.get(uid);
+}
 
 export async function index(req, res, next) {
   try {
@@ -43,21 +58,23 @@ export async function disconnect(_req, res, next) {
 
 export async function stream(req, res, _next) {
   const { uid } = req.params;
+  const session = getRestore(uid);
 
-  const emit = (id, event, data = {}) => {
-    if (id !== uid) return;
+  const listeners = Object.values(EVENTS).map((event) => {
+    const listener = (_uid, payload = {}) => res.write(`data: ${JSON.stringify({ ...payload, event })}\n\n`);
+    session.eventEmitter.on(event, listener);
 
-    res.write(`data: ${JSON.stringify({ ...data, event })}\n\n`);
-  };
+    return [event, listener];
+  });
 
-  eventEmitter.removeAllListeners();
+  // The restore itself continues when its page is closed, unless it is aborted.
+  res.on("close", () => {
+    listeners.forEach(([event, listener]) => session.eventEmitter.off(event, listener));
 
-  eventEmitter.on(EVENTS.BEGIN, (id, payload) => emit(id, EVENTS.BEGIN, payload));
-  eventEmitter.on(EVENTS.SUCCESS, (id, payload) => emit(id, EVENTS.SUCCESS, payload));
-  eventEmitter.on(EVENTS.FAILURE, (id, payload) => emit(id, EVENTS.FAILURE, payload));
-  eventEmitter.on(EVENTS.END, (id, payload) => emit(id, EVENTS.END, payload));
-  eventEmitter.on(EVENTS.PROGRESS, (id, payload) => emit(id, EVENTS.PROGRESS, payload));
-  eventEmitter.on(EVENTS.CLOSE, (id) => emit(id, EVENTS.CLOSE));
+    if (!session.isStarted) {
+      restores.delete(uid);
+    }
+  });
 
   res.writeHead(200, {
     Connection: "keep-alive",
@@ -73,10 +90,16 @@ export async function restore(req, res, next) {
     const { uid } = req.params;
     const { credentials, tables, isSchemaOnly } = req.body;
 
-    abortController = new AbortController();
+    const session = getRestore(uid);
+
+    if (session.isStarted) {
+      throw new Error("This restore has already been started.");
+    }
+
+    session.isStarted = true;
 
     const DatabaseService = new DatabaseServiceProvider(AWS, credentials);
-    const data = DatabaseService.restore(tables, uid, isSchemaOnly, eventEmitter, abortController);
+    const data = DatabaseService.restore(tables, uid, isSchemaOnly, session.eventEmitter, session.abortController);
 
     res.json(data);
   } catch (error) {
@@ -86,10 +109,9 @@ export async function restore(req, res, next) {
 
 export function abort(req, res, next) {
   try {
-    eventEmitter.removeAllListeners();
-    abortController.abort();
+    restores.get(req.params.uid)?.abortController.abort();
 
-    res.json({}).status(200);
+    res.json({});
   } catch (error) {
     next(error);
   }
