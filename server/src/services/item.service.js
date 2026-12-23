@@ -1,7 +1,7 @@
 import { chunk, fromPairs, pick } from "lodash-es";
 
 import AWS from "../config/aws";
-import { deserialize, serialize } from "../utils/dynamodb";
+import { deserialize, serialize, normalizeNumberSets, serializeStartKey, deserializeStartKey } from "../utils/dynamodb";
 import { OPERATIONS } from "../constants/dynamodb";
 
 export default class ItemServiceProvider {
@@ -27,6 +27,10 @@ export default class ItemServiceProvider {
       TableName: tableName,
       ...conditions,
     };
+
+    if (params.ExclusiveStartKey) {
+      params.ExclusiveStartKey = deserializeStartKey(params.ExclusiveStartKey);
+    }
 
     const items = [];
     let scannedCount = 0;
@@ -69,7 +73,7 @@ export default class ItemServiceProvider {
       Items: slice.map((item) => serialize(item)),
       Count: slice.length,
       ScannedCount: scannedCount,
-      LastEvaluatedKey: params.ExclusiveStartKey,
+      LastEvaluatedKey: serializeStartKey(params.ExclusiveStartKey),
     };
   }
 
@@ -197,7 +201,7 @@ export default class ItemServiceProvider {
     const params = {
       Key: ref,
       TableName: tableName,
-      Item: deserialize(Item, body),
+      Item: normalizeNumberSets(deserialize(Item ?? {}, body)),
       ConditionExpression: schema.map((key) => `attribute_exists(#${key})`).join(" AND "),
       ExpressionAttributeNames: fromPairs(schema.map((key) => [`#${key}`, key])),
     };
@@ -230,7 +234,7 @@ export default class ItemServiceProvider {
         },
         {
           Put: {
-            Item: deserialize(Item, body),
+            Item: normalizeNumberSets(deserialize(Item ?? {}, body)),
             TableName: tableName,
             Key: pick(body, schema),
             ConditionExpression: schema.map((key) => `attribute_not_exists(#${key})`).join(" AND "),

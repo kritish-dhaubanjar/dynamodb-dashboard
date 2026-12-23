@@ -1,3 +1,6 @@
+// Items can have up to 400 KB, and binary values take over ten times their size in JSON.
+export const BODY_LIMIT = "10mb";
+
 const config = {
   app: {
     port: 4567,

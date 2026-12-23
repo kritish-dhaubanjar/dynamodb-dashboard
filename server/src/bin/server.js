@@ -7,6 +7,7 @@ import AWS from "../config/aws";
 import mcpHandler from "../mcp";
 import compression from "compression";
 import errorHandler from "../errors/handler";
+import { BODY_LIMIT } from "../constants/config";
 
 AWS.initialize();
 AWS.initializeStreams();
@@ -17,7 +18,7 @@ export default ({ port, host, debug, prefix }) => {
 
   const app = express();
   app.use(compression());
-  app.use(express.json());
+  app.use(express.json({ limit: BODY_LIMIT }));
 
   if (debug) {
     app.use(morgan("dev"));
