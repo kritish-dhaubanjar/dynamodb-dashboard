@@ -16,10 +16,10 @@
     "@smithy/types" "^4.21.0"
     tslib "^2.6.2"
 
-"@aws-sdk/client-dynamodb@^3.1194.0", "@aws-sdk/client-dynamodb@^3.154.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb/-/client-dynamodb-3.1195.0.tgz#e798550af9fe34737d34809db5e6a3d080980c2e"
-  integrity sha512-Sn1Ebp3HV2oAS3GPO1HMMzRkQFK4x5eIOAxOx2GXG8WB8Le+UUnLhKQLkIw+vx7jWMNBIz3PADCdOMVU5oGGnw==
+"@aws-sdk/client-dynamodb@^3.1195.0", "@aws-sdk/client-dynamodb@^3.154.0":
+  version "3.1197.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb/-/client-dynamodb-3.1197.0.tgz#f7912f50b448077fd26a782bacc90635a2f02005"
+  integrity sha512-IYsuA6EhVWOm2L6xPiYnsvCvHGjoORR1z/bLzw4ezdiL/Ldxg7Jcj4qoaDsJPy2hh2bsbB4BISkRlkji44/eLA==
   dependencies:
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/credential-provider-node" "^3.973.2"
@@ -174,11 +174,11 @@
     tslib "^2.6.2"
 
 "@aws-sdk/lib-dynamodb@^3.154.0":
-  version "3.1194.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/lib-dynamodb/-/lib-dynamodb-3.1194.0.tgz#5da00e14f4fb3138e670fd12db08fd35c52da058"
-  integrity sha512-255DRbLMqnXO9WU2OWsNhLyG6fJaCcBIhnQNgcY7pByeA/M7GQnpqajfI7j0U/LoPrtX7hkBauK/No29I/F3pA==
+  version "3.1195.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/lib-dynamodb/-/lib-dynamodb-3.1195.0.tgz#6f702f174e9a7e4354c98f65f8d45d63a6758c0c"
+  integrity sha512-7K250DxsV9g3Cqs8qSx9YRIZH0yCd4NhyMLgS+/UJYVEjkcU+ZcdZRKcHJVcCKcNO5XVoMKYtzbRvCAiNAbEiA==
   dependencies:
-    "@aws-sdk/client-dynamodb" "^3.1194.0"
+    "@aws-sdk/client-dynamodb" "^3.1195.0"
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/util-dynamodb" "^3.996.11"
     "@smithy/core" "^3.43.2"
