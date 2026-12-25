@@ -3,9 +3,9 @@
 
 
 "@aws-sdk/client-dynamodb-streams@^3.1000.0":
-  version "3.1194.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1194.0.tgz#661a886d2fb00406645e17e8f55b80c7e1bad991"
-  integrity sha512-WLP7j0aJI8UQH1oIQR7RxkLN7Mi2n3UT1/MaOfleYexHy8uAN4zrKiQtLXPX6unGvbG+gRavlgY+1GsEYGh1sQ==
+  version "3.1195.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1195.0.tgz#271b8c104036da49fa2c8b88714eba0c940709f3"
+  integrity sha512-bUUo7PKr0XR2zNleGbV5IalmgZ5yIjJMOTXAxFeEeCzT0HLvet5Ft4VvchQQuxnEJ5LOALMicNZ4IKtxnEJOxg==
   dependencies:
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/credential-provider-node" "^3.973.2"
