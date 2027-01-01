@@ -36,6 +36,22 @@
           />
         </div>
         <div class="col-6 col-xl-2">
+          <label class="mb-1">Condition</label>
+          <select
+            class="form-select mb-1 rounded-0"
+            v-model="item.condition"
+            @change="evaluateValue(item)"
+          >
+            <option
+              v-for="{ label, value } of conditionsFor(item.type)"
+              :key="value"
+              :value="value"
+            >
+              {{ label }}
+            </option>
+          </select>
+        </div>
+        <div class="col-6 col-xl-2">
           <label class="mb-1">Type</label>
           <select
             class="form-select mb-1 rounded-0"
@@ -51,22 +67,6 @@
             </option>
             <option value="BOOL">Boolean</option>
             <option value="NULL">Null</option>
-          </select>
-        </div>
-        <div class="col-6 col-xl-2">
-          <label class="mb-1">Condition</label>
-          <select
-            class="form-select mb-1 rounded-0"
-            v-model="item.condition"
-            @change="evaluateValue(item)"
-          >
-            <option
-              v-for="{ label, value } of conditionsFor(item.type)"
-              :key="value"
-              :value="value"
-            >
-              {{ label }}
-            </option>
           </select>
         </div>
         <div class="col-6 col-xl-4">
