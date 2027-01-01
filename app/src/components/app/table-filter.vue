@@ -215,113 +215,11 @@
                 data-bs-parent="#filters"
               >
                 <div class="accordion-body p-0">
-                  <div
-                    class="row"
-                    v-for="(filter, i) of parameters.scan"
-                    :key="i"
-                  >
-                    <div class="col-6 col-xl-2">
-                      <label class="mb-1">Attribute Name</label>
-                      <SearchDropdown
-                        ref="searchDropdownRefs"
-                        v-model="filter.name"
-                        :items="store.ui.state.table.headers"
-                        placeholder="Enter attribute name"
-                        :id="`dropdown-input-toggle-${i}`"
-                        @select="(value) => (filter.name = value)"
-                      />
-                    </div>
-                    <div class="col-6 col-xl-2">
-                      <label class="mb-1">Type</label>
-                      <select
-                        class="form-select mb-1 rounded-0"
-                        v-model="filter.type"
-                      >
-                        <option value="S">String</option>
-                        <option value="N">Number</option>
-                        <option
-                          value="B"
-                          disabled
-                        >
-                          Binary (Unsupported)
-                        </option>
-                        <option value="BOOL">Boolean</option>
-                        <option value="NULL">Null</option>
-                      </select>
-                    </div>
-                    <div class="col-6 col-xl-2">
-                      <label class="mb-1">Condition</label>
-                      <select
-                        class="form-select mb-1 rounded-0"
-                        v-model="filter.condition"
-                        @change="(e) => evaluateValue(e, i)"
-                      >
-                        <option
-                          v-for="{ label, value } of FILTER_CONDITIONS_BY_TYPE[filter.type]"
-                          :key="value"
-                          :value="value"
-                        >
-                          {{ label }}
-                        </option>
-                      </select>
-                    </div>
-                    <div class="col-6 col-xl-4">
-                      <label class="mb-1">Value</label>
-                      <div class="d-flex mb-2">
-                        <div class="row w-100 gx-0">
-                          <div :class="filter.condition === 'between' ? 'col-6' : 'col-12'">
-                            <input
-                              type="text"
-                              class="form-control rounded-0"
-                              placeholder="Enter attribute value"
-                              v-model="filter.value"
-                              :disabled="['attribute_exists', 'attribute_not_exists'].includes(filter.condition)"
-                            />
-                          </div>
-                          <!--  -->
-                          <div
-                            class="col-6 ps-2"
-                            :class="{
-                              'd-none': filter.condition !== 'between',
-                            }"
-                          >
-                            <input
-                              type="text"
-                              class="form-control rounded-0"
-                              placeholder="Enter attribute value"
-                              v-model="filter.value2"
-                            />
-                          </div>
-                        </div>
-                        <div class="ms-3 d-none d-xl-block">
-                          <button
-                            type="button"
-                            @click="removeFilter(i)"
-                            class="btn btn-outline-secondary rounded-0 d-none d-xl-block"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-12 col-xl-2">
-                      <button
-                        type="button"
-                        @click="removeFilter(i)"
-                        class="btn btn-outline-secondary rounded-0 mt-1 d-block d-xl-none mt-2 float-end"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary rounded-0 mt-1 mt-2"
-                    @click="addFilter"
-                  >
-                    Add Filter
-                  </button>
+                  <FilterGroup
+                    :group="parameters.scan"
+                    :headers="store.ui.state.table.headers"
+                    is-root
+                  />
                 </div>
               </div>
             </div>
@@ -357,16 +255,13 @@
   import * as bootstrap from "bootstrap";
   import { useRoute, useRouter } from "vue-router";
   import { generateDynamodbParameters } from "@/utils/table";
-  import FILTER_CONDITIONS_BY_TYPE from "@/constants/conditions";
   import { computed, inject, onMounted, reactive, ref, watch, watchEffect } from "vue";
-  import SearchDropdown from "@/components/common/SearchDropdown.vue";
+  import FilterGroup from "@/components/app/filter-group.vue";
 
   const route = useRoute();
   const router = useRouter();
   const store: any = inject("store");
   const table = computed(() => store.table.state.Table);
-
-  const searchDropdownRefs = ref<[{ clear: () => void }]>([]);
 
   const KeySchema = computed(() => table.value.KeySchema ?? []);
   const TableName = computed(() => table.value.TableName ?? route.query.tableName);
@@ -388,6 +283,21 @@
   const collapseRef = ref(null);
   const operation = ref("");
   const indexName = ref("");
+  const newFilter = () => {
+    return {
+      name: "",
+      type: "S",
+      value: "",
+      value2: "",
+      condition: "=",
+    };
+  };
+  const newFilterGroup = () => {
+    return {
+      operator: "and" as "and" | "or",
+      items: [newFilter()],
+    };
+  };
   const parameters = reactive({
     keys: {
       pk: {
@@ -401,15 +311,7 @@
         scanIndexForward: true,
       },
     },
-    scan: [
-      {
-        name: "",
-        type: "S",
-        value: "",
-        value2: "",
-        condition: "=",
-      },
-    ],
+    scan: newFilterGroup(),
   });
 
   const defaultErrors = {
@@ -445,7 +347,7 @@
         Object.keys(parsedParameters.keys ?? []).forEach((key) => {
           parameters.keys[key] = parsedParameters.keys[key];
         });
-        parameters.scan = parsedParameters.scan ?? [];
+        parameters.scan = parsedParameters.scan ?? newFilterGroup();
       } catch (error) {
         console.log(error);
       }
@@ -511,17 +413,7 @@
       scanIndexForward: true,
     };
 
-    parameters.scan = [
-      {
-        name: "",
-        type: "S",
-        value: "",
-        value2: "",
-        condition: "=",
-      },
-    ];
-
-    searchDropdownRefs.value.forEach((searchDropdownRef) => searchDropdownRef.clear());
+    parameters.scan = newFilterGroup();
   };
 
   const updateIndexName = (e: any) => {
@@ -578,29 +470,6 @@
         parameters: dynamodbParameters.value ? encodeURIComponent(JSON.stringify(parameters)) : null,
       },
     });
-  };
-
-  const evaluateValue = (e, i) => {
-    if (["attribute_exists", "attribute_not_exists"].includes(e.target.value)) {
-      parameters.scan[i].value = "";
-      parameters.scan[i].value2 = "";
-    }
-  };
-
-  const addFilter = () => {
-    parameters.scan.push({
-      name: "",
-      type: "S",
-      value: "",
-      value2: "",
-      condition: "=",
-    });
-  };
-
-  const removeFilter = (index) => {
-    const filteredFilters = [...parameters.scan];
-    filteredFilters.splice(index, 1);
-    parameters.scan = filteredFilters;
   };
 
   const dynamodbParameters = computed(() => {

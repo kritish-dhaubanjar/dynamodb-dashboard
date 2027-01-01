@@ -62,6 +62,69 @@ function valueOf(value, AttributeType) {
   if (AttributeType === "BOOL") return String(value) === "true";
 }
 
+function buildFilterExpression(scan, attributeNames, attributeValues) {
+  const buildGroup = (group, isRoot = false) => {
+    const expressions = (group?.items ?? [])
+      .map((item) => {
+        if (item?.items) {
+          return buildGroup(item);
+        }
+
+        let { name } = item ?? {};
+        const { value, type, condition, value2 } = item ?? {};
+        const salt = generateString();
+
+        if (!name || !condition) {
+          return "";
+        }
+
+        const attributes = name.split(".");
+        name = name.replaceAll(".", ".#");
+
+        if (["attribute_exists", "attribute_not_exists"].includes(condition)) {
+          attributes.forEach((name) => (attributeNames[`#${name}`] = name));
+          return `${condition}(#${name})`;
+        }
+
+        if (!name || !type || (condition === "between" && !value2)) {
+          return "";
+        }
+
+        attributes.forEach((name) => (attributeNames[`#${name}`] = name));
+
+        if (["begins_with", "contains", "not contains"].includes(condition)) {
+          attributeValues[`:${salt}`] = valueOf(value, type);
+          return `${condition}(#${name}, :${salt})`;
+        }
+
+        if (condition === "between") {
+          attributeValues[`:${salt}1`] = valueOf(value, type);
+          attributeValues[`:${salt}2`] = valueOf(value2, type);
+          return `#${name} between :${salt}1 and :${salt}2`;
+        }
+
+        attributeValues[`:${salt}`] = valueOf(value, type);
+        return `#${name} ${condition} :${salt}`;
+      })
+      .filter(Boolean);
+
+    if (!expressions.length) {
+      return "";
+    }
+
+    const operator = group?.operator === "or" ? "or" : "and";
+    const expression = expressions.join(` ${operator} `);
+
+    if (!isRoot && expressions.length > 1) {
+      return `(${expression})`;
+    }
+
+    return expression;
+  };
+
+  return buildGroup(scan, true);
+}
+
 export function generateDynamodbParameters({ table, indexName, parameters }) {
   const { pk, sk } = getKeySchemaWithAttributeType({ table, indexName });
 
@@ -104,53 +167,7 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
     }
   }
 
-  const filters = [];
-  let scan = parameters.scan ?? [];
-
-  scan = scan
-    .filter(({ name }) => !!name)
-    .map((filter) => ({
-      ...filter,
-      salt: generateString(),
-    }));
-
-  for (const filter of scan) {
-    let { name } = filter;
-    const { value, type, condition, value2, salt } = filter;
-
-    const attributes = name.split(".");
-    name = name.replaceAll(".", ".#");
-
-    let expression = "";
-    if (!condition) continue;
-
-    if (["attribute_exists", "attribute_not_exists"].includes(condition)) {
-      expression = `${condition}(#${name})`;
-      attributes.map((name) => (attributeNames[`#${name}`] = name));
-      filters.push(expression);
-      continue;
-    }
-
-    //
-    if (!name || !type || (condition === "between" && !value2)) continue;
-
-    if (["begins_with", "contains", "not contains"].includes(condition)) {
-      expression = `${condition}(#${name}, :${salt})`;
-      attributes.map((name) => (attributeNames[`#${name}`] = name));
-      attributeValues[`:${salt}`] = valueOf(value, type);
-    } else if ("between" === condition) {
-      expression = `#${name} between :${salt}1 and :${salt}2`;
-      attributes.map((name) => (attributeNames[`#${name}`] = name));
-      attributeValues[`:${salt}1`] = valueOf(value, type);
-      attributeValues[`:${salt}2`] = valueOf(value2, type);
-    } else {
-      expression = `#${name} ${condition} :${salt}`;
-      attributes.map((name) => (attributeNames[`#${name}`] = name));
-      attributeValues[`:${salt}`] = valueOf(value, type);
-    }
-
-    filters.push(expression);
-  }
+  const filterExpression = buildFilterExpression(parameters.scan, attributeNames, attributeValues);
 
   const IndexName = indexName === table.TableName ? null : indexName;
 
@@ -167,8 +184,8 @@ export function generateDynamodbParameters({ table, indexName, parameters }) {
     }),
 
     // FilterExpression
-    ...(Object.keys(filters).length && {
-      FilterExpression: filters.join(" and "),
+    ...(filterExpression && {
+      FilterExpression: filterExpression,
     }),
 
     // ExpressionAttributeNames
