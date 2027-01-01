@@ -3,17 +3,17 @@
 
 
 "@aws-sdk/client-dynamodb-streams@^3.1000.0":
-  version "3.1197.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1197.0.tgz#19995365085f77ee7e6ce19ad99b9d731e06e292"
-  integrity sha512-rhWErPzabGzOU+6HmnHm+cXPOWhi05tSR8mwjKKn0AZx8fWJqxjfC+fOH/tn3LQSIle+vHEnZA2uMLUWqESdFA==
+  version "3.1198.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb-streams/-/client-dynamodb-streams-3.1198.0.tgz#612e9503e55a79621e6e07d9d412af41e6879a06"
+  integrity sha512-750FTcpJgrkTTyRv2qpbO3ZTl2851xw73GmP38JOtGXED4LU010aFVgoP8FsjNCs4Dn33SRgdQ6H7EWZvc9AGw==
   dependencies:
-    "@aws-sdk/core" "^3.982.2"
-    "@aws-sdk/credential-provider-node" "^3.973.2"
-    "@aws-sdk/types" "^3.975.2"
-    "@smithy/core" "^3.43.2"
+    "@aws-sdk/core" "^3.982.3"
+    "@aws-sdk/credential-provider-node" "^3.973.3"
+    "@aws-sdk/types" "^3.975.3"
+    "@smithy/core" "^3.44.0"
     "@smithy/fetch-http-handler" "^5.8.1"
     "@smithy/node-http-handler" "^4.14.2"
-    "@smithy/types" "^4.21.0"
+    "@smithy/types" "^4.22.0"
     tslib "^2.6.2"
 
 "@aws-sdk/client-dynamodb@^3.1197.0", "@aws-sdk/client-dynamodb@^3.154.0":
